@@ -1,7 +1,7 @@
 const { pool, auth, fail, err } = require('./_lib');
 const { tgl } = require('./_impor');
 const { bersih, t } = require('./_siswa');
-const JENIS = ['aktif', 'diterima', 'mutasi'];
+const JENIS = ['aktif', 'diterima', 'mutasi', 'panggilan', 'pernyataan'];
 
 module.exports = async (req, res) => {
   const u = await auth(req, res, req.method === 'GET' ? 'surat.lihat' : req.method === 'DELETE' ? 'surat.hapus' : 'surat.buat'); if (!u) return;

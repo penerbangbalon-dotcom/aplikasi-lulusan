@@ -57,7 +57,7 @@ create index if not exists siswa_nama_idx on siswa(lower(nama));
 
 create table if not exists surat(
   id serial primary key,
-  jenis text not null check (jenis in ('aktif','diterima','mutasi')),
+  jenis text not null check (jenis in ('aktif','diterima','mutasi','panggilan','pernyataan')),
   nomor text not null, tahun int not null, urut int, tgl_surat date not null,
   siswa_id int references siswa(id) on delete set null,
   nama text, data jsonb not null default '{}',

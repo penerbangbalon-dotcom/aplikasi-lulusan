@@ -17,7 +17,7 @@ const IZIN = [
   ['siswa.ubah', 'Menambah, mengubah, dan impor CSV data siswa', 'Data siswa'],
   ['siswa.hapus', 'Menghapus data siswa', 'Data siswa'],
   ['surat.lihat', 'Melihat register surat', 'Surat'],
-  ['surat.buat', 'Membuat dan mencetak surat (aktif, menerima siswa pindahan, mutasi)', 'Surat'],
+  ['surat.buat', 'Membuat dan mencetak surat (aktif, pindahan, mutasi, panggilan, pernyataan)', 'Surat'],
   ['surat.hapus', 'Menghapus surat dari register', 'Surat'],
   ['ppdb.lihat', 'Melihat data pendaftar siswa baru', 'Pendaftaran siswa baru'],
   ['ppdb.kelola', 'Memverifikasi, menerima, menolak pendaftar dan membuka/menutup pendaftaran', 'Pendaftaran siswa baru'],

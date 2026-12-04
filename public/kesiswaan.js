@@ -19,8 +19,8 @@ document.addEventListener('DOMContentLoaded', () => {
 <div class="fr"><select id="ks-st" onchange="ksCari()"><option value="aktif">Siswa aktif</option><option value="">Semua status</option><option value="pindah">Pindah (mutasi)</option><option value="lulus">Lulus</option><option value="nonaktif">Nonaktif</option></select><input id="ks-kl" placeholder="Kelas (mis. 9 B)" oninput="ksTunda()"><input id="ks-an" type="number" placeholder="Angkatan" oninput="ksTunda()"></div>
 <div class="fr"><button class="p" onclick="ksCari()">Tampilkan</button><button onclick="ksReset()">Reset filter</button><button data-iz="siswa.ubah" onclick="ksForm()">+ Tambah siswa</button><button data-iz="siswa.ubah" onclick="tab(8)">Upload Excel/CSV</button><button onclick="ksEkspor()">Ekspor CSV</button></div>
 <div class="cnt" id="ks-cnt"></div><div id="ks-rows"></div></div>`;
-  $('#t6').innerHTML = `<div class="mc up srch"><div class="fr"><button class="p" data-iz="surat.buat" onclick="srForm('aktif')">+ Surat Keterangan Aktif</button><button class="p" data-iz="surat.buat" onclick="srForm('diterima')">+ Menerima Siswa Pindahan</button><button class="p" data-iz="surat.buat" onclick="srForm('mutasi')">+ Surat Mutasi (Keluar)</button></div>
-<div class="fr"><select id="sr-j" onchange="srCari()"><option value="">Semua jenis surat</option><option value="aktif">Surat Keterangan Aktif</option><option value="diterima">Menerima Siswa Pindahan</option><option value="mutasi">Mutasi (Keluar)</option></select><input id="sr-t" type="number" placeholder="Tahun surat" oninput="srTunda()"><input id="sr-q" type="search" placeholder="Cari nama atau nomor surat" oninput="srTunda()"></div>
+  $('#t6').innerHTML = `<div class="mc up srch"><div class="fr"><button class="p" data-iz="surat.buat" onclick="srForm('aktif')">+ Surat Keterangan Aktif</button><button class="p" data-iz="surat.buat" onclick="srForm('diterima')">+ Menerima Siswa Pindahan</button><button class="p" data-iz="surat.buat" onclick="srForm('mutasi')">+ Surat Mutasi (Keluar)</button><button class="p" data-iz="surat.buat" onclick="srForm('panggilan')">+ Panggilan Orang Tua</button><button class="p" data-iz="surat.buat" onclick="srForm('pernyataan')">+ Pernyataan Orang Tua</button></div>
+<div class="fr"><select id="sr-j" onchange="srCari()"><option value="">Semua jenis surat</option><option value="aktif">Surat Keterangan Aktif</option><option value="diterima">Menerima Siswa Pindahan</option><option value="mutasi">Mutasi (Keluar)</option><option value="panggilan">Panggilan Orang Tua</option><option value="pernyataan">Pernyataan Orang Tua</option></select><input id="sr-t" type="number" placeholder="Tahun surat" oninput="srTunda()"><input id="sr-q" type="search" placeholder="Cari nama atau nomor surat" oninput="srTunda()"></div>
 <div class="cnt" id="sr-cnt"></div><div id="sr-rows"></div></div>`;
   $('#t7').innerHTML = `<div class="mc up srch"><div id="kp-info" class="dc" style="margin:0 0 10px"></div>
 <div class="fr"><select id="kp-st" onchange="kpCari()"><option value="">Semua status</option><option value="baru">Baru masuk</option><option value="diverifikasi">Diverifikasi</option><option value="diterima">Diterima</option><option value="ditolak">Ditolak</option></select><input id="kp-q" type="search" placeholder="Cari nama, no. pendaftaran, NISN, NIK" oninput="kpTunda()"></div>
@@ -158,8 +158,8 @@ async function ksImporSimpan() {
 
 // ================= SURAT =================
 let KR = [], srT;
-const JN = { aktif: 'Surat Keterangan Aktif', diterima: 'Menerima Siswa Pindahan', mutasi: 'Surat Mutasi (Keluar)' };
-const PAT = { aktif: () => I.no_aktif || '421.9/{n}/PKBM-NI/{bulan}/{tahun}', diterima: () => I.no_diterima || '400.3.3/{nnn}/PKBM-NI/{bulan}/{tahun}', mutasi: () => I.no_mutasi || '421.3/{nnn}/PKBM-NI/{bulan}/{tahun}' };
+const JN = { aktif: 'Surat Keterangan Aktif', diterima: 'Menerima Siswa Pindahan', mutasi: 'Surat Mutasi (Keluar)', panggilan: 'Surat Panggilan Orang Tua', pernyataan: 'Surat Pernyataan Orang Tua' };
+const PAT = { aktif: () => I.no_aktif || '421.9/{n}/PKBM-NI/{bulan}/{tahun}', diterima: () => I.no_diterima || '400.3.3/{nnn}/PKBM-NI/{bulan}/{tahun}', mutasi: () => I.no_mutasi || '421.3/{nnn}/PKBM-NI/{bulan}/{tahun}', panggilan: () => '{nnn}/PKBM-NI/{bulan}/{tahun}', pernyataan: () => '{nnn}/SP/PKBM-NI/{bulan}/{tahun}' };
 const nomorDari = (jenis, urut, tg) => { const [y, m] = kd(tg).split('-'); return PAT[jenis]().replace(/\{nnn\}/g, String(urut).padStart(3, '0')).replace(/\{n\}/g, urut).replace(/\{bulan\}/g, ROM[+m - 1] || '').replace(/\{tahun\}/g, y); };
 const SF = {
   aktif: [['nama', 'Nama lengkap'], ['nik', 'NIK'], ['nis', 'NIS'], ['nisn', 'NISN'], ['tempat_lahir', 'Tempat lahir'], ['tgl_lahir', 'Tanggal lahir', 'date'], ['jk', 'Jenis kelamin', 'sel:,L,P'], ['kelas', 'Rombel / kelas'],
@@ -168,7 +168,12 @@ const SF = {
     ['ayah', 'Nama ayah'], ['ibu', 'Nama ibu'], ['alamat', 'Alamat', 'wide'], ['jenjang', 'Diterima di jenjang', 'sel:,Paket A,Paket B,Paket C'], ['tahun_ajaran', 'Tahun pelajaran'], ['kelas', 'Kelas (bila ditambahkan ke Data Siswa)']],
   mutasi: [['nama', 'Nama lengkap'], ['nis', 'NIS'], ['nisn', 'NISN'], ['tempat_lahir', 'Tempat lahir'], ['tgl_lahir', 'Tanggal lahir', 'date'], ['jk', 'Jenis kelamin', 'sel:,L,P'], ['kelas', 'Kelas terakhir'], ['jenjang', 'Jenjang', 'sel:,Paket A,Paket B,Paket C'],
     ['ayah', 'Nama ayah'], ['ibu', 'Nama ibu'], ['alamat', 'Alamat', 'wide'], ['tujuan', 'Sekolah tujuan'], ['tgl_mutasi', 'Tanggal mutasi', 'date'], ['alasan', 'Alasan pindah', 'wide']],
+  panggilan: [['nama', 'Nama siswa'], ['nisn', 'NISN'], ['kelas', 'Kelas'], ['jenjang', 'Jenjang', 'sel:,Paket A,Paket B,Paket C'], ['tahun_ajaran', 'Tahun pelajaran'], ['semester', 'Semester', 'sel:Semester 1 (Ganjil),Semester 2 (Genap)'],
+    ['ke', 'Panggilan ke-', 'sel:,I,II,III'], ['lampiran', 'Lampiran'], ['tgl_hadir', 'Hari/tanggal menghadap', 'date'], ['jam', 'Pukul'], ['tempat', 'Tempat', 'wide'], ['keperluan', 'Keperluan', 'wide'], ['uraian', 'Uraian (lanjutan kalimat "putra/putri Bapak/Ibu ...")', 'wide'], ['wali_kelas', 'Nama wali kelas']],
+  pernyataan: [['nama', 'Nama siswa'], ['nisn', 'NISN'], ['tempat_lahir', 'Tempat lahir'], ['tgl_lahir', 'Tanggal lahir', 'date'], ['kelas', 'Kelas'], ['jenjang', 'Jenjang', 'sel:,Paket A,Paket B,Paket C'],
+    ['ortu', 'Nama orang tua / wali (penanda tangan)'], ['pekerjaan', 'Pekerjaan'], ['hp', 'No telp'], ['alamat', 'Alamat', 'wide'], ['isi', 'Butir pernyataan (pisahkan dengan titik koma ;)', 'wide']],
 };
+const BUTIR = 'Membimbing dan mengawasi anak kami agar mematuhi tata tertib lembaga; Memastikan anak kami mengikuti kegiatan belajar secara tertib dan teratur; Bersedia hadir apabila diundang oleh pihak lembaga; Bersedia menerima pembinaan sesuai ketentuan lembaga apabila anak kami melanggar tata tertib';
 const suratMuat = () => srCari();
 function srTunda() { clearTimeout(srT); srT = setTimeout(srCari, 300); }
 async function srCari() {
@@ -184,7 +189,9 @@ let SRJ = '', SRT;
 function srDari(i, jenis) { tab(6); srForm(jenis, KS[i]); }
 function srForm(jenis, s) {
   SRJ = jenis; $('#sr-dt').textContent = JN[jenis];
-  const pre = s ? { nama: s.nama, nik: s.nik, nis: s.nis, nisn: s.nisn, tempat_lahir: s.tempat_lahir, tgl_lahir: kd(s.tgl_lahir), jk: s.jk, kelas: s.kelas ? (/^kelas/i.test(s.kelas) ? s.kelas : 'Kelas ' + s.kelas) : '', ayah: s.ayah, ibu: s.ibu, alamat: s.alamat, hp: s.hp, jenjang: s.jenjang } : {};
+  const pre = s ? { nama: s.nama, nik: s.nik, nis: s.nis, nisn: s.nisn, tempat_lahir: s.tempat_lahir, tgl_lahir: kd(s.tgl_lahir), jk: s.jk, kelas: s.kelas ? (/^kelas/i.test(s.kelas) ? s.kelas : 'Kelas ' + s.kelas) : '', ayah: s.ayah, ibu: s.ibu, alamat: s.alamat, hp: s.hp, jenjang: s.jenjang, ortu: s.ayah || s.ibu } : {};
+  if (jenis == 'panggilan') Object.assign(pre, { lampiran: '-', jam: '09.00 WIB s.d. selesai', tempat: 'Kantor ' + (I.nama || 'PKBM'), keperluan: 'Pembinaan dan konsultasi mengenai kedisiplinan serta perkembangan belajar ananda', uraian: 'perlu dibicarakan bersama pihak lembaga terkait perkembangan belajar dan kedisiplinannya.', semester: new Date().getMonth() >= 6 ? 'Semester 1 (Ganjil)' : 'Semester 2 (Genap)' });
+  if (jenis == 'pernyataan') pre.isi = BUTIR;
   pre.tahun_ajaran = kTA(); if (jenis == 'mutasi') pre.tgl_mutasi = kHari();
   $('#sr-pk').innerHTML = jenis == 'diterima' ? '' : `<div style="margin-bottom:10px"><input id="sp-q" placeholder="Cari siswa aktif (ketik nama) lalu pilih..." oninput="spTunda()" autocomplete="off"><select id="sp-s" size="4" onchange="spPilih()" style="margin-top:6px" hidden></select><input type="hidden" id="sp-id" value="${s ? s.id : ''}"></div>`;
   $('#sr-f').innerHTML = SF[jenis].map(([k, l, t]) => { const v = E(pre[k] ?? '');
@@ -204,7 +211,7 @@ function spTunda() { clearTimeout(SRT); SRT = setTimeout(async () => {
   sel.innerHTML = SP.map((r, i) => `<option value="${i}">${E(r.nama)} — ${E(r.jenjang || '')} ${E(r.kelas || '')} (NISN ${E(r.nisn || '-')})</option>`).join('') || '<option disabled>Tidak ditemukan</option>'; sel.hidden = false; }, 300); }
 let SP = [];
 function spPilih() { const r = SP[+$('#sp-s').value]; if (!r) return; $('#sp-id').value = r.id; const f = $('#sr-d form').elements;
-  const m = { nama: r.nama, nik: r.nik, nis: r.nis, nisn: r.nisn, tempat_lahir: r.tempat_lahir, tgl_lahir: kd(r.tgl_lahir), jk: r.jk, kelas: r.kelas ? (/^kelas/i.test(r.kelas) ? r.kelas : 'Kelas ' + r.kelas) : '', ayah: r.ayah, ibu: r.ibu, alamat: r.alamat, jenjang: r.jenjang };
+  const m = { nama: r.nama, nik: r.nik, nis: r.nis, nisn: r.nisn, tempat_lahir: r.tempat_lahir, tgl_lahir: kd(r.tgl_lahir), jk: r.jk, kelas: r.kelas ? (/^kelas/i.test(r.kelas) ? r.kelas : 'Kelas ' + r.kelas) : '', ayah: r.ayah, ibu: r.ibu, alamat: r.alamat, jenjang: r.jenjang, hp: r.hp, ortu: r.ayah || r.ibu };
   for (const k in m) if (f[k]) f[k].value = m[k] || ''; $('#sp-q').value = r.nama; $('#sp-s').hidden = true; }
 async function srSimpan(e) {
   const f = e.target.elements, data = {};
@@ -215,7 +222,7 @@ async function srSimpan(e) {
   const r = await api('surat', { jenis: SRJ, nomor: f.nomor.value.trim(), urut: f.urut.value, tgl_surat: f.tgl_surat.value, siswa_id: $('#sp-id') ? $('#sp-id').value : '', tambah_siswa: SRJ == 'diterima' && f.tambah_siswa.checked, data });
   $('#sr-d').close(); await srCari(); const i = KR.findIndex(x => x.id == r.id);
   if (i >= 0 && confirm('Surat tersimpan di register. Cetak sekarang sebagai PDF?')) srCetak(i, 'pdf');
-  if (SRJ != 'aktif') ksCari();
+  if (SRJ == 'mutasi' || SRJ == 'diterima') ksCari();
 }
 // ---- isi surat ----
 const jabatan = def => I.jabatan || def;
@@ -244,6 +251,28 @@ function suratHtml(r) {
       + para(`Berdasarkan keterangan orang tua/wali murid dari nama tersebut diatas, bahwa yang bersangkutan ingin melanjutkan sekolahnya di ${E(I.nama || '')}${wil}, sehubungan pada saat ini masih terdaftar dari sekolah ${E(d.asal_sekolah)}${d.wilayah_asal ? ' ' + E(d.wilayah_asal) : ''} dengan itu sudilah kiranya pihak dari sekolah untuk memberikan surat keterangan Pindah/Mutasi dari Dapodik dan Laporan Hasil Belajar Peserta Didik kepada yang bersangkutan.`)
       + para(`Dan dengan dasar surat keterangan pindah/mutasi tersebut ${E(I.nama || '')} siap <b>MENERIMA</b> peserta didik tersebut diatas, dan dimasukan di Jenjang ${E(kSetara(d.jenjang))} Tahun Pelajaran ${E(d.tahun_ajaran) || '..........'}.`)
       + para('Demikian Surat Keterangan ini kami buat kepada yang bersangkutan agar dapat digunakan sebagaimana mestinya.') + ttdS(r.tgl_surat, jabatan('Kepala'));
+  } else if (r.jenis == 'panggilan') {
+    // Mengikuti format Surat Panggilan Orang Tua pada aplikasi NUSA
+    const meta = rows => `<table class="nb" style="margin:0 0 6px 24px;width:auto">${rows.map(([a, b]) => `<tr><td style="width:120px;vertical-align:top">${a}</td><td style="vertical-align:top">: ${E(b) || '-'}</td></tr>`).join('')}</table>`;
+    const hari = d.tgl_hadir ? new Date(d.tgl_hadir + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'long' }) + ', ' + kTg(d.tgl_hadir) : '.......................';
+    isi = `<table class="nb" style="margin:0"><tr><td style="width:90px">Nomor</td><td>: ${E(r.nomor)}</td><td style="text-align:right">${I.kota ? E(I.kota) + ', ' : ''}${kTg(r.tgl_surat)}</td></tr><tr><td>Lampiran</td><td colspan="2">: ${E(d.lampiran) || '-'}</td></tr><tr><td>Perihal</td><td colspan="2">: <b>Panggilan Orang Tua/Wali Siswa${d.ke ? ' (Panggilan ke-' + E(d.ke) + ')' : ''}</b></td></tr></table>`
+      + `<p style="margin:18px 0 0">Kepada Yth.<br>Bapak/Ibu Orang Tua/Wali dari <b>${E(d.nama)}</b><br>NISN ${E(d.nisn) || '-'} &mdash; Kelas ${E(String(d.kelas || '-').replace(/^kelas\s*/i, ''))} ${E(d.jenjang)}<br>di Tempat</p>`
+      + `<p style="margin:14px 0 0">Dengan hormat,</p>`
+      + para(`Berdasarkan catatan kami pada ${E(d.semester)} Tahun Ajaran ${E(d.tahun_ajaran) || '..........'}, putra/putri Bapak/Ibu ${E(d.uraian)}`)
+      + para('Sehubungan dengan hal tersebut, kami mengundang Bapak/Ibu untuk hadir pada:')
+      + meta([['Hari/Tanggal', hari], ['Pukul', d.jam], ['Tempat', d.tempat], ['Keperluan', d.keperluan]])
+      + para('Mengingat pentingnya hal ini bagi kemajuan belajar ananda, kami mohon Bapak/Ibu berkenan hadir tepat waktu. Apabila berhalangan hadir, mohon menghubungi Wali Kelas terlebih dahulu.')
+      + para('Demikian surat panggilan ini kami sampaikan. Atas perhatian dan kerja sama Bapak/Ibu, kami ucapkan terima kasih.')
+      + `<table class="nb" style="margin-top:24px"><tr><td style="width:50%;text-align:center">&nbsp;<br>Wali Kelas<br><br><br><br><br><b><u>${E(d.wali_kelas || '(...........................)')}</u></b></td><td style="text-align:center">&nbsp;<br>${E(jabatan('Ketua'))} ${E(I.nama || '')}<br><br><br><br><br><b><u>${E(I.kepala || '................')}</u></b>${I.nip ? '<br>NIP. ' + E(I.nip) : ''}</td></tr></table>`;
+  } else if (r.jenis == 'pernyataan') {
+    const butir = String(d.isi || '').split(';').map(x => x.trim()).filter(Boolean);
+    isi = judul('SURAT PERNYATAAN ORANG TUA/WALI', r.nomor) + `<p style="margin:0 0 4px">Yang bertanda tangan di bawah ini:</p>`
+      + baris([['Nama Orang Tua/Wali', d.ortu], ['Pekerjaan', d.pekerjaan], ['Alamat', d.alamat], ['No Telp', d.hp]])
+      + `<p style="margin:6px 0 4px">Orang tua/wali dari peserta didik:</p>`
+      + baris([['Nama', nama, 1], ['NISN', d.nisn], ['Tempat, Tanggal Lahir', ttl], ['Kelas', d.kelas], ['Jenjang', d.jenjang ? kSetara(d.jenjang) : '']])
+      + para('Dengan ini menyatakan dengan sesungguhnya bahwa kami bersedia:') + `<ol style="margin:0 0 6px 24px;padding:0;line-height:1.5">${butir.map(x => `<li>${E(x)}.</li>`).join('')}</ol>`
+      + para('Demikian surat pernyataan ini kami buat dengan sadar dan tanpa paksaan dari pihak mana pun, untuk dipergunakan sebagaimana mestinya.')
+      + `<table class="nb" style="margin-top:18px"><tr><td style="width:50%;text-align:center">Mengetahui,<br>${E(jabatan('Ketua'))} ${E(I.nama || '')}<br><br><br><br><br><b><u>${E(I.kepala || '................')}</u></b></td><td style="text-align:center">${E(I.kota || '................')}, ${kTg(r.tgl_surat)}<br>Orang Tua/Wali,<br><br><span style="font-size:8pt">Materai</span><br><br><br><b><u>${E(d.ortu || '(...........................)')}</u></b></td></tr></table>`;
   } else {
     isi = judul('SURAT KETERANGAN PINDAH SEKOLAH (MUTASI)', r.nomor) + pejabat(jabatan('Kepala')) + `<p style="margin:6px 0 4px">Menerangkan bahwa :</p>`
       + baris([['Nama', nama, 1], ['Nomor Induk / NISN', [d.nis, d.nisn].filter(Boolean).join(' / ')], ['Tempat, Tanggal Lahir', ttl], ['Jenis Kelamin', kJK(d.jk)], ['Kelas terakhir', d.kelas], ['Nama Ayah', d.ayah], ['Nama Ibu', d.ibu], ['Alamat', d.alamat]])

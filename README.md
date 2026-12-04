@@ -65,3 +65,8 @@
 - Pengenal siswa: NISN + Jenjang. Bila tanpa NISN, dipakai Nama + Tanggal Lahir + Jenjang. Siswa tanpa keduanya tidak bisa dicek ganda dan akan diberi peringatan di pratinjau. Pilihan "Lewati" atau "Perbarui" siswa yang sudah ada muncul di pratinjau.
 - Angka panjang (NIK, NISN) yang sudah dibulatkan Excel (kolom berformat angka) ditolak sebagai "rusak oleh Excel". Ubah kolomnya menjadi format Teks lalu isi ulang.
 - Pembaca Excel (ExcelJS 4.4.0, lisensi MIT) disertakan sebagai public/exceljs.min.js dan hanya dimuat saat berkas Excel dipilih. Tidak ada Environment Variable atau migrasi baru.
+
+## Versi 5.2: surat panggilan dan pernyataan orang tua
+- Jalankan migrasi-v10.sql SEBELUM memakai versi ini.
+- Surat Panggilan mengikuti format aplikasi NUSA. Uraian dan nama wali kelas diisi manual.
+- Surat Pernyataan Orang Tua adalah draf; periksa isinya sebelum dipakai.
