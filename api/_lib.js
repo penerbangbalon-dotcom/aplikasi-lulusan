@@ -1,5 +1,6 @@
 const { Pool } = require('pg'); const crypto = require('crypto');
 const pool = global.__p || (global.__p = new Pool({ connectionString: process.env.DATABASE_URL, ssl: process.env.DB_NOSSL ? false : { rejectUnauthorized: false }, max: 3 }));
+if (!process.env.SECRET || process.env.SECRET.length < 16) console.error('PERINGATAN: Environment Variable SECRET belum diisi atau terlalu pendek (minimal 16 karakter).');
 const sign = s => crypto.createHmac('sha256', process.env.SECRET).update(s).digest('hex');
 exports.pool = pool;
 
@@ -68,12 +69,21 @@ exports.auth = async (req, res, izin) => {
   if (izin && !u.izin.has(izin)) { res.status(403).json({ error: 'Peran Anda tidak punya hak akses untuk ini' }); return null; }
   return u;
 };
-exports.limit = async (req, res) => {
-  const ip = (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'x';
-  const n = (await pool.query(`select count(*)::int n from login_gagal where ip=$1 and waktu>now()-interval '15 minutes'`, [ip])).rows[0].n;
-  if (n >= 10) { res.status(429).json({ error: 'Terlalu banyak percobaan gagal. Coba lagi 15 menit lagi.' }); return null; }
-  return ip;
+// Batas percobaan disimpan di tabel login_gagal. Kolom ip diisi "kunci": alamat IP (login staf), "daftar:"+IP (pendaftaran publik),
+// atau "s:"+tahun+nama (login siswa per nama), sehingga penghitungnya terpisah tanpa migrasi database.
+exports.limitKey = async (res, kunci, maks = 10) => {
+  const n = (await pool.query(`select count(*)::int n from login_gagal where ip=$1 and waktu>now()-interval '15 minutes'`, [kunci])).rows[0].n;
+  if (n >= maks) { res.status(429).json({ error: 'Terlalu banyak percobaan gagal. Coba lagi 15 menit lagi.' }); return null; }
+  return kunci;
+};
+exports.limit = (req, res, awalan = '', maks = 10) =>
+  exports.limitKey(res, awalan + ((req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'x'), maks);
+// perbandingan kata sandi bawaan yang tahan serangan waktu
+exports.samaAman = (a, b) => {
+  const x = crypto.createHash('sha256').update(String(a || '')).digest(), y = crypto.createHash('sha256').update(String(b || '')).digest();
+  return !!b && crypto.timingSafeEqual(x, y);
 };
 exports.gagal = async ip => { await pool.query(`delete from login_gagal where waktu<now()-interval '1 day'`); await pool.query('insert into login_gagal(ip) values($1)', [ip]); };
-exports.fail = (res, e) => res.status(e.status || 500).json({ error: e.status ? e.message : 'Kesalahan server: ' + e.message });
+// Kesalahan tak terduga dicatat di log Vercel; browser hanya menerima pesan umum (tidak membocorkan detail database).
+exports.fail = (res, e) => { if (!e.status) console.error(e); res.status(e.status || 500).json({ error: e.status ? e.message : 'Terjadi kesalahan di server. Coba lagi, atau hubungi admin bila berulang.' }); };
 exports.err = (status, message) => Object.assign(new Error(message), { status });

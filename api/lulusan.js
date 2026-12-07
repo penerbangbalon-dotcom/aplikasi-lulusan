@@ -9,6 +9,7 @@ module.exports = async (req, res) => {
   try {
     if (req.method === 'GET' && req.query.riwayat !== undefined) { // riwayat perubahan: semua, atau satu data lulusan (id)
       const { id = '', aksi = '', q = '' } = req.query, like = '%' + q + '%';
+      if (id && !/^\d{1,9}$/.test(id)) throw err(400, 'ID tidak valid');
       const r = await pool.query(`select id,lulusan_id,aksi,nama,nisn,jenjang,detail,oleh,waktu from lulusan_log
         where ($1='' or lulusan_id=nullif($1,'')::int) and ($2='' or aksi=$2) and ($3='' or nama ilike $4 or nisn ilike $4 or oleh ilike $4) order by id desc limit 300`, [id, aksi, q, like]);
       return res.json(r.rows);
@@ -29,7 +30,7 @@ module.exports = async (req, res) => {
       return res.json(r.rows);
     }
     if (req.method === 'POST') {
-      const b = req.body;
+      const b = req.body || {};
       if (b.aksi === 'impor') { // impor CSV: semua baris divalidasi dulu; simpan=true menyimpan SEMUANYA dalam satu transaksi
         const c = await pool.connect();
         try {

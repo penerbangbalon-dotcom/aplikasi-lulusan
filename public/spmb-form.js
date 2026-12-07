@@ -1,7 +1,7 @@
 // Pembuat Formulir Pendaftaran Peserta Didik Baru PKBM Nurul Islam (Paket A/SD, B/SMP, C/SMA).
 // Fungsi murni (tidak menyentuh DOM) supaya mudah diuji dan dipakai ulang oleh spmb.js. Tersedia sebagai window.SMFORM.
 (function (g) {
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
   const AGAMA = ['Islam', 'Kristen Protestan', 'Katolik', 'Hindu', 'Budha'];
   const TINGGAL = ['Bersama Orangtua', 'Bersama Wali'];

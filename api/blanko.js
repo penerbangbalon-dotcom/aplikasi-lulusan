@@ -14,7 +14,7 @@ module.exports = async (req, res) => {
       return res.json({ ringkas, data });
     }
     if (req.method !== 'POST') return res.status(405).end();
-    const b = req.body, log = (id, aksi, d) => c.query('insert into blanko_log(blanko_id,aksi,detail,oleh) values($1,$2,$3,$4)', [id, aksi, d, u.oleh]);
+    const b = req.body || {}, log = (id, aksi, d) => c.query('insert into blanko_log(blanko_id,aksi,detail,oleh) values($1,$2,$3,$4)', [id, aksi, d, u.oleh]);
     await c.query('begin');
     if (b.aksi === 'tambah') {
       perlu('blanko.stok');

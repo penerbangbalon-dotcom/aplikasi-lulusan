@@ -20,7 +20,7 @@ small.cat{display:block;margin-top:14px;color:var(--mut);font-size:12.5px}
 <div class="card" id="kartu"><p>Memuat...</p></div>
 </main>
 <script>
-const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let C={};
 async function muat(){
  try{C=await (await fetch('/api/ppdb?konfigurasi=1')).json()}catch(e){$('#kartu').innerHTML='<div class="pesan err">Tidak dapat terhubung. Coba lagi nanti.</div>';return}

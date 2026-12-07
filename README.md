@@ -1,6 +1,6 @@
 # Data Lulusan dan Kendali Blanko
 1. Buat database PostgreSQL gratis (Neon atau Supabase), jalankan isi schema.sql. Jika sudah memakai versi sebelumnya (v1 sampai v3), cukup jalankan migrasi-v4.sql (tabel pengguna, peran, dan pengaturan lembaga).
-2. Push folder ini ke GitHub, impor ke Vercel.
+2. Push folder ini ke GitHub (repositori WAJIB private), impor ke Vercel. Berkas data siswa (impor-*.sql) ada di data-lokal/ dan diabaikan git; jangan diunggah.
 3. Environment Variables di Vercel: DATABASE_URL, SECRET (teks acak panjang), ADMIN_PASSWORD, OPERATOR_PASSWORD.
 4. Laporan (menu Laporan): isi Identitas lembaga dulu (nama, kota, alamat, provinsi, rayon, kode satuan pendidikan, kepala). Laporan "Kendali blanko ijazah" berorientasi landscape, lalu Unduh Word (.doc) atau Cetak atau simpan PDF.
 5. Impor CSV: baris pertama berisi nama kolom (nama, nisn, nik, tempat_lahir, tgl_lahir, ortu, jenjang, jurusan, tahun_lulus, no_ijazah, status). Aturan lengkap ada di bagian Versi 4.2.
@@ -79,3 +79,10 @@
 - Upload Excel/CSV (judul kolom boleh tidak di baris pertama, lembar bernama SPMB dipilih otomatis), pratinjau sebelum simpan, mode Lewati/Perbarui. Ekspor CSV memakai kolom yang sama sehingga bisa diedit lalu diunggah lagi.
 - **Cek data**: NISN/NIK/KK janggal atau kembar, HP, tanggal, alamat kosong. **Rekap** SPMB dan **Cetak daftar** (PDF/Word). **Jadikan siswa aktif** menyalin pendaftar ke Data Siswa.
 - Hak akses: melihat dan generate memakai ppdb.lihat; tambah, ubah, upload, hapus, dan jadikan siswa memakai ppdb.kelola (jadikan siswa juga butuh siswa.ubah).
+
+## Versi 5.4: keamanan dan penggabungan endpoint (tidak perlu migrasi database)
+- **Data siswa keluar dari repo**: impor-lulusan-2026.sql dan impor-spmb-2627.sql dipindah ke data-lokal/ dan masuk .gitignore. Jika repo pernah publik atau berisi berkas itu, hapus dari riwayat git (git filter-repo) dan anggap datanya sudah terbuka.
+- **Batas percobaan terpisah**: pendaftaran publik memakai penghitung sendiri ("daftar:"+IP), tidak lagi memblokir login dari IP yang sama. Login siswa kini juga dibatasi per nama + tahun (8 gagal per 15 menit, berapa pun IP-nya).
+- **Penggabungan endpoint**: login, akun, saya, ppdb, spmb digabung ke api/[f].js (kode asli di api/_login.js dst.). Alamat /api/... tidak berubah. Jumlah fungsi server turun dari 11 menjadi 7 (batas Hobby: 12).
+- **vercel.json**: header keamanan (nosniff, anti-frame, HSTS, no-referrer) dan no-store untuk /api. Content-Security-Policy masih Report-Only: setelah dicoba (cetak PDF, JPG, Word, impor Excel) tanpa pelanggaran di Console peramban, ganti kuncinya menjadi Content-Security-Policy.
+- Pesan galat server tidak lagi membocorkan detail database (dicatat di log Vercel). Perbandingan kata sandi bawaan memakai timingSafeEqual. Permintaan tanpa isi tidak lagi menyebabkan galat 500. Tanda kutip tunggal ikut di-escape di tampilan.

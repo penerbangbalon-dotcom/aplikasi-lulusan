@@ -359,7 +359,7 @@ header h1{font-size:17px;margin:0}header>button{background:rgba(255,255,255,.18)
 <div style="max-height:44vh;overflow:auto;border:1px solid var(--line);border-radius:6px"><table id="imp-t" style="width:100%;border-collapse:collapse"></table></div>
 <div class="bar" style="margin:14px 0 0;justify-content:end"><button type="button" onclick="$('#dimp').close()">Batal</button><button type="button" class="p" id="imp-ok" onclick="simpanImp()" disabled>Simpan</button></div></dialog>
 <script>
-const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let T=localStorage.t,R=localStorage.r,D=[],tm,ME={izin:[]},LG='',CUR=null,CI=null;
 const can=k=>ME.izin.includes(k);
 const FL=[['nama','Nama lengkap'],['nis','NIS'],['nisn','NISN'],['peserta_upk','Peserta UPK'],['nik','NIK'],['tempat_lahir','Tempat lahir'],['tgl_lahir','Tanggal lahir','date'],['ortu','Nama orang tua'],['jenjang','Jenjang','sel:Paket A,Paket B,Paket C'],['jurusan','Jurusan','sel:,IPA,IPS'],['tahun_lulus','Tahun lulus','number'],['no_ijazah','Nomor ijazah'],['tgl_terbit','Tanggal terbit','date'],['tgl_diambil','Tanggal diambil','date'],['penerima','Nama penerima'],['status','Status','sel:lulus,ijazah tercetak,sudah diambil,duplikat'],['catatan','Catatan']];
