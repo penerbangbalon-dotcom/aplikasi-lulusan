@@ -70,3 +70,12 @@
 - Jalankan migrasi-v10.sql SEBELUM memakai versi ini.
 - Surat Panggilan mengikuti format aplikasi NUSA. Uraian dan nama wali kelas diisi manual.
 - Surat Pernyataan Orang Tua adalah draf; periksa isinya sebelum dipakai.
+
+## Versi 5.3: SPMB 2026/2027 dan generate formulir pendaftaran
+- Jalankan migrasi-v11.sql SEBELUM memakai versi ini (aman dijalankan berulang). Instalasi baru cukup schema.sql. Lalu jalankan impor-spmb-2627.sql satu kali untuk memasukkan 128 pendaftar dari berkas Excel SPMB 2026/2027 (aman diulang: nomor urut yang sama dilewati). Tidak ada Environment Variable baru. Jumlah fungsi server menjadi 11 (batas Hobby Vercel: 12).
+- Menu baru **SPMB & Formulir**. Pencarian nama (beberapa kata, urutan bebas, ketikan langsung tampil), filter paket, kelas, status daftar, program, KIP, berkas yang belum ada, dan data yang perlu dicek.
+- **Generate formulir**: tombol pada tiap kartu, atau centang beberapa/semua yang tampil lalu Generate. Pratinjau per halaman, lalu Cetak PDF (semua), Simpan JPG (halaman aktif), atau Unduh Word. Formulir Paket A (merah), B (biru), C (kuning) mengikuti format PDF asli; pilihan yang tidak dipilih (mis. Laki-laki/Perempuan) otomatis dicoret; NIK dan No. HP dipisah per empat digit; RT, RW, dusun, desa, kecamatan dipecah otomatis dari alamat. Formulir kosong Paket A/B/C juga tersedia.
+- **Ubah / lengkapi data**: isian khusus formulir yang tidak ada di Excel (agama, kode pos, pendidikan dan penghasilan orang tua, jarak, dll.) disimpan sekali dan dipakai di formulir berikutnya.
+- Upload Excel/CSV (judul kolom boleh tidak di baris pertama, lembar bernama SPMB dipilih otomatis), pratinjau sebelum simpan, mode Lewati/Perbarui. Ekspor CSV memakai kolom yang sama sehingga bisa diedit lalu diunggah lagi.
+- **Cek data**: NISN/NIK/KK janggal atau kembar, HP, tanggal, alamat kosong. **Rekap** SPMB dan **Cetak daftar** (PDF/Word). **Jadikan siswa aktif** menyalin pendaftar ke Data Siswa.
+- Hak akses: melihat dan generate memakai ppdb.lihat; tambah, ubah, upload, hapus, dan jadikan siswa memakai ppdb.kelola (jadikan siswa juga butuh siswa.ubah).
