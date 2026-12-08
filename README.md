@@ -113,3 +113,9 @@ Kode laporan baru ada di public/laporan-lain.js; menambah laporan cukup menambah
   - Format .doc dan .xls lama tidak didukung (simpan ulang sebagai .docx / .xlsx). Maks. 20 MB per berkas dan 10.000 baris.
 - **Sub menu** di sidebar: Lulusan & Ijazah (Data Lulusan, Tambah Lulusan, Impor CSV, Blanko Ijazah, Tambah Stok Blanko), Kesiswaan (Data Siswa, Upload Data Siswa, SPMB & Pendaftaran, Surat), Laporan (Laporan, Buku Induk, Riwayat Perubahan), dan Pengaturan (Identitas Lembaga, Insert Logo, Pengguna & Peran, Ganti Kata Sandi). Grup bisa dibuka/ditutup (diingat per peramban), terbuka otomatis sesuai halaman aktif, ikut pencarian menu, dan grup tanpa hak akses disembunyikan. Mode menu ciut (ikon saja) tetap menampilkan semua ikon.
 - Content-Security-Policy (Report-Only) di vercel.json disesuaikan untuk OCR (jsdelivr, worker, WebAssembly).
+
+## Versi 5.8
+
+- **Beranda**: kartu *Ringkasan Data Siswa* (grafik batang L/P per kelas atau per jenjang, hanya siswa aktif, plus total dan jumlah moda) di atas Data Lembaga dan grafik kelulusan. Tampil untuk izin `siswa.lihat`.
+- **Moda Pembelajaran** (Daring / Reguler (Tatap Muka)): kolom baru `siswa.moda`, kolom TERAKHIR pada template Excel/CSV, form siswa, ekspor, dan Laporan Siswa. Pendaftar SPMB yang dijadikan siswa otomatis membawa moda-nya.
+- **Wajib jalankan `migrasi-v13.sql`** di database sebelum memakai versi ini (sudah ikut di `schema.sql` untuk instalasi baru).

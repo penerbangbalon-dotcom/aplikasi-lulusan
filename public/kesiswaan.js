@@ -50,7 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
 let KS = [], ksJ = '', ksT;
 const KF = [['nama', 'Nama lengkap'], ['nis', 'NIS / NIPD'], ['nisn', 'NISN'], ['nik', 'NIK'], ['jk', 'Jenis kelamin', 'sel:,L,P'], ['tempat_lahir', 'Tempat lahir'], ['tgl_lahir', 'Tanggal lahir', 'date'],
   ['ayah', 'Nama ayah'], ['ibu', 'Nama ibu'], ['alamat', 'Alamat'], ['hp', 'No HP'], ['jenjang', 'Jenjang', 'sel:,Paket A,Paket B,Paket C'], ['kelas', 'Kelas'], ['angkatan', 'Angkatan (tahun masuk)', 'number'],
-  ['asal_sekolah', 'Asal sekolah'], ['status', 'Status', 'sel:aktif,pindah,lulus,nonaktif'], ['catatan', 'Catatan']];
+  ['asal_sekolah', 'Asal sekolah'], ['status', 'Status', 'sel:aktif,pindah,lulus,nonaktif'], ['catatan', 'Catatan'], ['moda', 'Moda pembelajaran', 'sel:,reguler|Reguler (tatap muka),daring|Daring']];
 const siswaMuat = () => { if (!$('#ks-rows').innerHTML) ksCari(); else ksCari(); };
 function ksTunda() { clearTimeout(ksT); ksT = setTimeout(ksCari, 300); }
 function ksJen(v, el) { ksJ = v; document.querySelectorAll('#ks-jc button').forEach(x => x.classList.toggle('on', x == el)); ksCari(); }
@@ -60,7 +60,7 @@ async function ksCari() {
   clearTimeout(ksT); KS = await api('siswa?' + ksQuery());
   $('#ks-cnt').textContent = KS.length + ' siswa' + (KS.length >= 300 ? ' (menampilkan 300 pertama, persempit dengan filter)' : '');
   $('#ks-rows').innerHTML = KS.map((r, i) => `<div class="lc"><div class="lav j${E((r.jenjang || '').slice(-1))}">${E(ini(r.nama))}</div><div class="lb"><b>${E(r.nama)}</b><small>NISN ${E(r.nisn) || '-'} · NIS ${E(r.nis) || '-'}</small>
-<div class="tg"><span class="tag j${E((r.jenjang || '').slice(-1))}">${E(r.jenjang) || '-'}</span><span class="tag">${r.kelas ? 'Kelas ' + E(r.kelas) : 'Kelas -'}</span><span class="tag ${kStat[r.status] || ''}">${E(r.status)}</span></div>
+<div class="tg"><span class="tag j${E((r.jenjang || '').slice(-1))}">${E(r.jenjang) || '-'}</span><span class="tag">${r.kelas ? 'Kelas ' + E(r.kelas) : 'Kelas -'}</span><span class="tag ${kStat[r.status] || ''}">${E(r.status)}</span>${r.moda ? `<span class="tag">${r.moda == 'daring' ? 'Daring' : 'Reguler'}</span>` : ''}</div>
 <small>${E([r.tempat_lahir, kTg(r.tgl_lahir)].filter(Boolean).join(', ')) || '-'}${r.hp ? ' · HP ' + E(r.hp) : ''}</small>
 <div class="ac">${can('siswa.ubah') ? `<button class="p" onclick="ksForm(${i})">Ubah</button>` : ''}${can('surat.buat') && r.status == 'aktif' ? `<button onclick="srDari(${i},'aktif')">Surat aktif</button><button onclick="srDari(${i},'mutasi')">Mutasi</button>` : ''}</div></div></div>`).join('')
     || '<div class="kosong">Belum ada siswa yang cocok. Tambah siswa atau pakai menu Upload Data Siswa (Excel/CSV; hasil unduhan aplikasi absensi bisa langsung dipakai).</div>';
@@ -69,7 +69,7 @@ function ksForm(i) {
   const r = i == null ? { status: 'aktif', angkatan: new Date().getFullYear() } : KS[i];
   $('#ks-dt').textContent = i == null ? 'Tambah siswa' : 'Ubah data siswa';
   $('#ks-f').innerHTML = KF.map(([k, l, t]) => { const v = E(String(r[k] ?? '').slice(0, t == 'date' ? 10 : 200));
-    return t && t.startsWith('sel') ? `<label>${l}<select name="${k}">${t.slice(4).split(',').map(o => `<option ${o == r[k] ? 'selected' : ''}>${o}</option>`).join('')}</select></label>`
+    return t && t.startsWith('sel') ? `<label>${l}<select name="${k}">${t.slice(4).split(',').map(o => { const [ov, ol] = o.split('|'); return `<option value="${ov}" ${ov == r[k] ? 'selected' : ''}>${ol || ov}</option>`; }).join('')}</select></label>`
       : `<label style="${k == 'alamat' || k == 'catatan' ? 'grid-column:1/3' : ''}">${l}<input name="${k}" type="${t || 'text'}" value="${v}" ${k == 'nama' ? 'required' : ''}></label>`; }).join('') + `<input type="hidden" name="id" value="${r.id || ''}">`;
   $('#ks-hp').hidden = !r.id || !can('siswa.hapus'); $('#ks-d').showModal();
 }
@@ -128,17 +128,19 @@ async function ksSiapkan(rows, nama) {
   if (JSON.stringify(KI.baris).length > 4e6) { KI = null; return alert('Berkas terlalu besar untuk dikirim sekali. Pecah menjadi beberapa berkas.'); }
   $('#ks-if').textContent = nama + ' • ' + KI.baris.length + ' baris data'; $('[name=ks-m][value=lewati]').checked = true; $('#ks-di').showModal(); await ksPrat();
 }
-const TPL = ['Nama', 'NISN', 'NIS', 'NIK', 'Jenis Kelamin', 'Tempat Lahir', 'Tanggal Lahir', 'Nama Ayah', 'Nama Ibu', 'Alamat', 'No HP', 'Jenjang', 'Kelas', 'Angkatan', 'Asal Sekolah', 'Status'];
-const TPL_CONTOH = ['Contoh Siswa', '0123456789', '2025001', '3215000000000000', 'L', 'Karawang', '17-08-2012', 'Nama Ayah', 'Nama Ibu', 'Dusun I RT 01 RW 01 Desa ...', '081234567890', 'Paket B', '8 A', '2025', 'SMP Negeri 1', 'aktif'];
+const TPL = ['Nama', 'NISN', 'NIS', 'NIK', 'Jenis Kelamin', 'Tempat Lahir', 'Tanggal Lahir', 'Nama Ayah', 'Nama Ibu', 'Alamat', 'No HP', 'Jenjang', 'Kelas', 'Angkatan', 'Asal Sekolah', 'Status', 'Moda Pembelajaran'];
+const TPL_CONTOH = ['Contoh Siswa', '0123456789', '2025001', '3215000000000000', 'L', 'Karawang', '17-08-2012', 'Nama Ayah', 'Nama Ibu', 'Dusun I RT 01 RW 01 Desa ...', '081234567890', 'Paket B', '8 A', '2025', 'SMP Negeri 1', 'aktif', 'Reguler (Tatap Muka)'];
 async function ksTemplate() {
   try { await kMuatExcel(); } catch (e) { return alert(e.message); }
   const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('Data Siswa'), pt = wb.addWorksheet('Petunjuk');
   ws.addRow(TPL).font = { bold: true }; ws.addRow(TPL_CONTOH);
   [2, 3, 4, 7, 11, 14].forEach(i => { ws.getColumn(i).numFmt = '@'; }); // teks: agar angka 0 di depan dan angka panjang tidak rusak
-  ws.columns.forEach((c, i) => { c.width = [26, 14, 12, 20, 14, 16, 14, 20, 20, 36, 16, 11, 9, 10, 22, 10][i]; }); ws.views = [{ state: 'frozen', ySplit: 1 }];
+  ws.columns.forEach((c, i) => { c.width = [26, 14, 12, 20, 14, 16, 14, 20, 20, 36, 16, 11, 9, 10, 22, 10, 24][i]; });
+  for (let r = 2; r <= 1000; r++) ws.getCell(r, TPL.length).dataValidation = { type: 'list', allowBlank: true, formulae: ['"Reguler (Tatap Muka),Daring"'] }; // pilihan dropdown kolom terakhir
+  ws.views = [{ state: 'frozen', ySplit: 1 }];
   ['Petunjuk pengisian', '1. Isi data mulai baris ke-3. Baris ke-2 hanyalah contoh, hapus sebelum diunggah.', '2. Hanya kolom Nama yang wajib. Kolom lain boleh dikosongkan.',
     '3. NISN, NIS, NIK, Tanggal Lahir, No HP, dan Angkatan sudah berformat teks. Jangan diubah menjadi angka.', '4. Jenis Kelamin: L atau P. Jenjang: Paket A, Paket B, atau Paket C.',
-    '5. Tanggal Lahir: 17-08-2012 atau 2012-08-17. Status: aktif, pindah, lulus, atau nonaktif (kosong = aktif).', '6. Siswa dikenali dari NISN + Jenjang. Saat upload, pilih "Lewati" atau "Perbarui" siswa yang sudah ada.'].forEach(x => pt.addRow([x]));
+    '5. Tanggal Lahir: 17-08-2012 atau 2012-08-17. Status: aktif, pindah, lulus, atau nonaktif (kosong = aktif).', '6. Siswa dikenali dari NISN + Jenjang. Saat upload, pilih "Lewati" atau "Perbarui" siswa yang sudah ada.', '7. Moda Pembelajaran (kolom terakhir): pilih Reguler (Tatap Muka) atau Daring. Boleh dikosongkan.'].forEach(x => pt.addRow([x]));
   pt.getRow(1).font = { bold: true }; pt.getColumn(1).width = 100;
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })); a.download = 'template-data-siswa.xlsx'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }

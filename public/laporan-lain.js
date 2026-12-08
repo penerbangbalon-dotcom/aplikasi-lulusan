@@ -3,6 +3,7 @@
 const LAPL = (() => {
   const JEN = ['Paket A', 'Paket B', 'Paket C'], ST_SIS = ['aktif', 'pindah', 'lulus', 'nonaktif'], ST_ONL = ['baru', 'diverifikasi', 'diterima', 'ditolak'];
   const ONL_L = { baru: 'Baru masuk', diverifikasi: 'Diverifikasi', diterima: 'Diterima', ditolak: 'Ditolak' };
+  const MODA = { reguler: 'Reguler (tatap muka)', daring: 'Daring' };
   const jmlL = (a, x) => a.filter(r => r.jk == x).length, uc = s => s ? s[0].toUpperCase() + s.slice(1) : '';
   const dlok = x => x ? new Date(x).toLocaleDateString('sv') : ''; // tanggal setempat YYYY-MM-DD dari cap waktu
   const dalam = (x, F) => { if (!F.d && !F.s) return true; const v = dd(x); return !!v && (!F.d || v >= F.d) && (!F.s || v <= F.s); };
@@ -61,12 +62,13 @@ const LAPL = (() => {
       const S = await ambilSiswa(F), st = F.st || 'aktif', R = S.filter(r => r.status == st), ks = [...new Set(R.map(r => r.kelas || ''))].sort((a, b) => SM_KELAS.indexOf(a) - SM_KELAS.indexOf(b));
       const baris = []; JEN.concat('').forEach(j => ks.forEach(k => { const a = R.filter(r => (j ? r.jenjang == j : !JEN.includes(r.jenjang)) && (r.kelas || '') == k); if (a.length) baris.push([j || 'Tanpa jenjang', k || 'Tanpa kelas', jmlL(a, 'L'), jmlL(a, 'P'), a.length]); }));
       return judul('REKAPITULASI SISWA PER KELAS', ['Status ' + st, F.jen]) + tbl(['Jenjang', 'Kelas', 'L', 'P', 'Jumlah'], baris, ['JUMLAH', '', jmlL(R, 'L'), jmlL(R, 'P'), R.length])
+        + sub('Moda pembelajaran (status ' + st + ')') + tbl(['Moda', 'L', 'P', 'Jumlah'], [['reguler', 'Reguler (tatap muka)'], ['daring', 'Daring'], [null, 'Belum diisi']].map(([m, n]) => { const a = R.filter(r => (r.moda || null) === m); return [n, jmlL(a, 'L'), jmlL(a, 'P'), a.length]; }))
         + sub('Jumlah siswa menurut status') + tbl(['Status', 'L', 'P', 'Jumlah'], ST_SIS.map(s => { const a = S.filter(r => r.status == s); return [uc(s), jmlL(a, 'L'), jmlL(a, 'P'), a.length]; })) + kepala();
     } },
     sis_daftar: { g: 'Data siswa', n: 'Daftar siswa', iz: 'siswa.lihat', f: ['jen', 'kelas', 'st'], st: ST_SIS.map(s => [s, uc(s)]), o: 'landscape', async buat(F) {
       const L = (await ambilSiswa(F)).filter(r => !F.st || r.status == F.st);
-      return judul('DAFTAR SISWA', [F.jen, F.kelas && 'Kelas ' + F.kelas, F.st && 'Status ' + F.st]) + tbl(['Nama', 'L/P', 'NIS', 'NISN', 'Tempat, tgl lahir', 'Jenjang', 'Kelas', 'Orang tua', 'No. HP', 'Status'],
-        L.map(r => [r.nama, r.jk, r.nis, r.nisn, ttl(r), r.jenjang, r.kelas, [r.ayah, r.ibu].filter(Boolean).join(' / '), r.hp, r.status])) + `<p>Jumlah: ${L.length} siswa</p>` + kepala();
+      return judul('DAFTAR SISWA', [F.jen, F.kelas && 'Kelas ' + F.kelas, F.st && 'Status ' + F.st]) + tbl(['Nama', 'L/P', 'NIS', 'NISN', 'Tempat, tgl lahir', 'Jenjang', 'Kelas', 'Orang tua', 'No. HP', 'Status', 'Moda pembelajaran'],
+        L.map(r => [r.nama, r.jk, r.nis, r.nisn, ttl(r), r.jenjang, r.kelas, [r.ayah, r.ibu].filter(Boolean).join(' / '), r.hp, r.status, MODA[r.moda] || ''])) + `<p>Jumlah: ${L.length} siswa</p>` + kepala();
     } },
     sis_mutasi: { g: 'Data siswa', n: 'Mutasi siswa (pindah, lulus, nonaktif)', iz: 'siswa.lihat', f: ['jen', 'st', 'tgl'], st: ST_SIS.filter(s => s != 'aktif').map(s => [s, uc(s)]), tgl: 'Tanggal status dari', o: 'landscape', async buat(F) {
       const L = (await ambilSiswa(F)).filter(r => r.status != 'aktif' && (!F.st || r.status == F.st) && dalam(r.tgl_status, F)).sort((a, b) => dd(a.tgl_status).localeCompare(dd(b.tgl_status)));

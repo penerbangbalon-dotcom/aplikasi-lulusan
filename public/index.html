@@ -150,6 +150,19 @@ header h1{font-size:17px;margin:0}header>button{background:rgba(255,255,255,.18)
 .hb button:hover{filter:brightness(1.07)}.hb svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .hb .b0{background:#1a73e8}.hb .b1{background:#f26a1b}.hb .b2{background:#6fa7e6}.hb .b3{background:#fcd53f;color:#1f2937}
 .hiart{position:absolute;right:0;top:0;bottom:0;width:400px;border-radius:110px 0 0 0;overflow:hidden}.hiart svg{display:block;width:100%;height:100%}
+.ds{margin-top:24px}
+.ds-g{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);gap:20px;margin-top:12px}
+.ds-t{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}
+.ds-t div{background:#f3f5fb;border-radius:12px;padding:12px}.ds-t small{display:block;color:var(--mut);font-size:12px;margin-bottom:2px}.ds-t b{font-size:22px}
+.ds-lg{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);margin-bottom:4px;align-items:center}.ds-lg span{display:inline-flex;gap:6px;align-items:center}.ds-lg i{width:11px;height:11px;border-radius:3px;display:inline-block}.ds-lg em{margin-left:auto;font-style:normal}
+.ds-c{display:flex;gap:12px;overflow-x:auto;padding-top:22px}
+.ds-k{flex:1 0 56px;min-width:56px}
+.ds-b{display:flex;align-items:flex-end;justify-content:center;gap:4px;height:190px;border-bottom:1px solid var(--line)}
+.ds-b i{display:block;width:42%;max-width:26px;min-height:2px;border-radius:5px 5px 0 0;position:relative}
+.ds-b i b{position:absolute;top:-17px;left:50%;transform:translateX(-50%);font:600 11px/1 inherit;font-style:normal;color:var(--ink)}
+.ds-n{font-size:12px;color:var(--ink);text-align:center;margin-top:6px;line-height:1.25;word-break:break-word}.ds-n small{display:block;color:var(--mut);font-size:11px}
+.ds-x{padding:30px 10px;color:var(--mut);text-align:center;width:100%}
+@media(max-width:1000px){.ds-g{grid-template-columns:1fr}}
 .dg{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;margin-top:24px;align-items:stretch}
 .dc{background:#fff;border-radius:8px;box-shadow:0 4px 14px rgba(15,40,100,.13);padding:22px 24px;margin:0 0 24px;min-width:0}
 .dg>.dc{margin-bottom:0}.dc.y{border-top:12px solid #fbc700;padding-top:16px}
@@ -302,6 +315,9 @@ header h1{font-size:17px;margin:0}header>button{background:rgba(255,255,255,.18)
 <div class="hi"><h2>Halo, <b id="hi-n">Admin</b></h2><p id="hi-s">Selamat datang</p>
 <div class="hb"><button data-iz="lulusan.ubah" class="b0" onclick="tab(1);formL()"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6"/></svg>Tambah Lulusan</button><button data-iz="lulusan.ubah" class="b1" onclick="$('#csv').click()"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Impor CSV</button><button data-iz="laporan.lihat" class="b2" onclick="ke3('induk')"><svg viewBox="0 0 24 24"><path d="M4 4h12a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M4 17a3 3 0 0 1 3-3h12"/></svg>Buku Induk</button><button data-iz="lembaga.ubah" class="b3" onclick="bukaI()"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg>Identitas Lembaga</button></div>
 <div class="hiart"><svg viewBox="0 0 400 164" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="ha" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b1f8c"/><stop offset="1" stop-color="#150f52"/></linearGradient></defs><rect width="400" height="164" fill="url(#ha)"/><circle cx="60" cy="190" r="150" fill="none" stroke="#f59e0b" stroke-width="3" opacity=".75"/><circle cx="60" cy="190" r="126" fill="none" stroke="#ec4899" stroke-width="2" opacity=".6"/><circle cx="60" cy="190" r="102" fill="none" stroke="#38bdf8" stroke-width="2" opacity=".45"/><g transform="rotate(-12 150 100)"><rect x="104" y="64" width="104" height="72" rx="6" fill="#fff"/><rect x="116" y="78" width="60" height="6" rx="3" fill="#c7d2fe"/><rect x="116" y="92" width="80" height="5" rx="2.5" fill="#e0e7ff"/><rect x="116" y="102" width="70" height="5" rx="2.5" fill="#e0e7ff"/><circle cx="184" cy="120" r="10" fill="#ef4444"/><path d="M178 128l-4 12 10-5 10 5-4-12" fill="#dc2626"/></g><g><path d="M300 36L236 62l64 26 64-26z" fill="#fcd53f"/><path d="M262 76v24c0 8 17 16 38 16s38-8 38-16V76l-38 14z" fill="#f59e0b"/><path d="M364 62v40" stroke="#fcd53f" stroke-width="3"/><circle cx="364" cy="106" r="6" fill="#fcd53f"/></g><g fill="#fde68a"><path d="M0-7L2-2 7 0 2 2 0 7-2 2-7 0-2-2z" transform="translate(70 30)"/><path d="M0-7L2-2 7 0 2 2 0 7-2 2-7 0-2-2z" transform="translate(205 26) scale(.7)"/><path d="M0-7L2-2 7 0 2 2 0 7-2 2-7 0-2-2z" transform="translate(372 24) scale(.9)"/><path d="M0-7L2-2 7 0 2 2 0 7-2 2-7 0-2-2z" transform="translate(120 150) scale(.6)"/></g></svg></div></div>
+<div class="dc ds" id="ds-card" data-iz="siswa.lihat"><div class="dh"><h3>Ringkasan Data Siswa</h3><select id="ds-m" onchange="dsGrafik()" aria-label="Kelompokkan grafik"><option value="kelas">Per kelas</option><option value="jenjang">Per jenjang</option></select></div>
+<div class="ds-g"><div class="ds-t" id="ds-t"></div><div><div class="ds-lg"><span><i style="background:#2563eb"></i>Laki-laki</span><span><i style="background:#db2777"></i>Perempuan</span><em id="ds-ket"></em></div><div class="ds-c" id="ds-c" role="img" aria-label="Grafik batang jumlah siswa aktif"></div></div></div>
+<button class="bt" onclick="tab(5)"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Lihat Data Siswa</button></div>
 <div class="dg">
 <div class="dc y"><h3>Data Lembaga</h3><div class="pf"><div class="pav" id="lm-av">L</div><div><div class="pn" id="lm-n"></div><div class="pa" id="lm-a"></div></div></div><div class="kv2" id="lm-f"></div><div class="stl" id="lm-s"></div><div class="lgb"><button data-iz="lembaga.ubah" onclick="$('#lgf').click()">Ganti logo</button><button data-iz="lembaga.ubah" id="lg-r" onclick="logoReset()" hidden>Logo awal</button></div><button data-iz="lembaga.ubah" class="bt" onclick="bukaI()"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Lihat Detail</button></div>
 <div class="dc"><div class="dh"><h3>Perkembangan Kelulusan</h3><select id="dy" onchange="DY=this.value;dash()"><option value="">Semua tahun</option></select></div>
@@ -452,7 +468,16 @@ function kej(v){J=v;chip(v);$('#st').value='';$('#q').value='';$('#jr').value=$(
 function kes(v){J='';chip('');$('#st').value=v;$('#q').value='';$('#jr').value=$('#bk').value='';$('#th').value=DY;tab(1)}
 function keb(v){$('#bs').value=v;tab(2)}
 function ke3(j){tab(3);$('#lj').value=j;LAPL.ui();$('#lt').value=DY;laporan()}
-async function dash(){const[A,B]=await Promise.all([can('lulusan.lihat')?api('lulusan?semua=1'):[],can('blanko.lihat')?api('blanko'):{ringkas:{},data:[]}]);
+let DS=null,DSt=0;
+async function dsMuat(){if(!can('siswa.lihat'))return;try{if(!DS||Date.now()-DSt>60000){DS=await api('siswa?semua=1');DSt=Date.now()}dsGrafik()}catch(e){}}
+function dsGrafik(){if(!DS)return;const A=DS.filter(r=>r.status=='aktif'),L=A.filter(r=>r.jk=='L').length,P=A.filter(r=>r.jk=='P').length,rg=A.filter(r=>r.moda=='reguler').length,dr=A.filter(r=>r.moda=='daring').length,m=$('#ds-m').value;
+$('#ds-t').innerHTML=[['Siswa aktif',A.length],['Laki-laki',L],['Perempuan',P],['Reguler (tatap muka)',rg],['Daring',dr],['Moda belum diisi',A.length-rg-dr]].map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('');
+const gr={};A.forEach(r=>{const k=m=='kelas'?(r.kelas||''):(r.jenjang||'');(gr[k]=gr[k]||{L:0,P:0,n:0});gr[k].n++;if(r.jk=='L')gr[k].L++;else if(r.jk=='P')gr[k].P++});
+const ur=m=='kelas'?SM_KELAS:['Paket A','Paket B','Paket C'];let ks=Object.keys(gr).sort((a,b)=>{const x=ur.indexOf(a),y=ur.indexOf(b);return(x<0?999:x)-(y<0?999:y)||a.localeCompare(b)});
+const mx=Math.max(1,...ks.map(k=>Math.max(gr[k].L,gr[k].P)));$('#ds-ket').textContent=A.length?'Hanya siswa berstatus aktif':'';
+$('#ds-c').innerHTML=ks.length?ks.map(k=>{const g=gr[k],nm=k?(m=='kelas'?k.split(' ')[0]:k):(m=='kelas'?'Tanpa kelas':'Tanpa jenjang'),h=v=>Math.round(v/mx*100);
+return `<div class="ds-k" title="${E(k||nm)}: ${g.n} siswa (L ${g.L}, P ${g.P})"><div class="ds-b"><i style="height:${h(g.L)}%;background:#2563eb"><b>${g.L}</b></i><i style="height:${h(g.P)}%;background:#db2777"><b>${g.P}</b></i></div><div class="ds-n">${E(nm)}<small>${g.n} siswa</small></div></div>`}).join(''):'<div class="ds-x">Belum ada data siswa aktif.</div>'}
+async function dash(){dsMuat();const[A,B]=await Promise.all([can('lulusan.lihat')?api('lulusan?semua=1'):[],can('blanko.lihat')?api('blanko'):{ringkas:{},data:[]}]);
 const th=[...new Set(A.map(r=>r.tahun_lulus).filter(Boolean))].sort((a,b)=>b-a);
 $('#dy').innerHTML='<option value="">Semua tahun</option>'+th.map(y=>`<option ${y==DY?'selected':''}>${y}</option>`).join('');const tv=$('#th').value;$('#th').innerHTML='<option value="">Semua tahun lulus</option>'+th.map(y=>`<option>${y}</option>`).join('');$('#th').value=tv;
 const L=DY?A.filter(r=>r.tahun_lulus==DY):A;$('#d-tot').textContent=L.length;lembaga();

@@ -8,8 +8,8 @@ const pad10 = v => /^\d{1,9}$/.test(v) ? v.padStart(10, '0') : v;
 
 // Nama kolom alternatif (huruf kecil, spasi jadi _) -> nama kolom di database. Mencakup hasil unduhan aplikasi absensi.
 const ALIAS = { nipd: 'nis', no_hp: 'hp', nomor_hp: 'hp', telepon: 'hp', no_telp: 'hp', tanggal_lahir: 'tgl_lahir', 'tempat,_tanggal_lahir': '',
-  nama_ayah: 'ayah', nama_ibu: 'ibu', nama_lengkap: 'nama', jenis_kelamin: 'jk', program: 'program', tahun_masuk: 'angkatan', asal: 'asal_sekolah' };
-const KOLOM = ['nis', 'nisn', 'nik', 'nama', 'jk', 'tempat_lahir', 'tgl_lahir', 'ayah', 'ibu', 'alamat', 'hp', 'jenjang', 'kelas', 'angkatan', 'asal_sekolah', 'status', 'tgl_status', 'catatan'];
+  nama_ayah: 'ayah', nama_ibu: 'ibu', nama_lengkap: 'nama', jenis_kelamin: 'jk', program: 'program', tahun_masuk: 'angkatan', asal: 'asal_sekolah', moda_pembelajaran: 'moda', moda_belajar: 'moda' };
+const KOLOM = ['nis', 'nisn', 'nik', 'nama', 'jk', 'tempat_lahir', 'tgl_lahir', 'ayah', 'ibu', 'alamat', 'hp', 'jenjang', 'kelas', 'angkatan', 'asal_sekolah', 'status', 'tgl_status', 'catatan', 'moda'];
 
 const t = v => { v = v == null ? '' : String(v).trim().replace(/\s+/g, ' '); return v === '' ? null : v; };
 
@@ -36,6 +36,7 @@ exports.bersih = (mentah, { wajibNama = true } = {}) => {
   else if (t(o.jenjang_sekolah)) jen = SD[String(o.jenjang_sekolah).toUpperCase()] || null;
   v.jenjang = jen;
   if (v.status) { const s = v.status.toLowerCase(); v.status = STATUS.includes(s) ? s : s == 'non aktif' || s == 'tidak aktif' ? 'nonaktif' : s == 'keluar' || s == 'mutasi' ? 'pindah' : (galat.push('Status tidak dikenal: ' + v.status), null); }
+  if (v.moda) { const m = v.moda.toLowerCase(); v.moda = /daring|online|jarak\s*jauh|pjj|virtual/.test(m) ? 'daring' : /reguler|regular|tatap|luring|offline|klasikal/.test(m) ? 'reguler' : (galat.push('Moda pembelajaran harus Daring atau Reguler (Tatap Muka)'), null); }
   if (v.tgl_lahir) { const d = tgl(v.tgl_lahir); if (d) v.tgl_lahir = d; else { galat.push('Tanggal lahir tidak valid (pakai DD-MM-YYYY atau YYYY-MM-DD)'); v.tgl_lahir = null; } }
   if (v.tgl_status) { const d = tgl(v.tgl_status); if (d) v.tgl_status = d; else { galat.push('Tanggal status tidak valid'); v.tgl_status = null; } }
   if (v.angkatan) { const a = +v.angkatan; if (Number.isInteger(a) && a >= 1990 && a <= 2100) v.angkatan = a; else { galat.push('Angkatan tidak valid'); v.angkatan = null; } }
