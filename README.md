@@ -86,3 +86,30 @@
 - **Penggabungan endpoint**: login, akun, saya, ppdb, spmb digabung ke api/[f].js (kode asli di api/_login.js dst.). Alamat /api/... tidak berubah. Jumlah fungsi server turun dari 11 menjadi 7 (batas Hobby: 12).
 - **vercel.json**: header keamanan (nosniff, anti-frame, HSTS, no-referrer) dan no-store untuk /api. Content-Security-Policy masih Report-Only: setelah dicoba (cetak PDF, JPG, Word, impor Excel) tanpa pelanggaran di Console peramban, ganti kuncinya menjadi Content-Security-Policy.
 - Pesan galat server tidak lagi membocorkan detail database (dicatat di log Vercel). Perbandingan kata sandi bawaan memakai timingSafeEqual. Permintaan tanpa isi tidak lagi menyebabkan galat 500. Tanda kutip tunggal ikut di-escape di tampilan.
+
+## Versi 5.5: pendaftaran online disatukan ke SPMB, dan riwayat perubahan umum
+- Jalankan **migrasi-v12.sql** SEBELUM memakai versi ini (aman diulang). Instalasi baru cukup schema.sql. Tidak ada Environment Variable baru.
+- **Pendaftaran online menyatu dengan SPMB.** Formulir publik /daftar.html kini menulis ke tabel spmb (tag "Daftar online", status baru, nomor PPDB-tahun-nomor). Menu "Pendaftaran Siswa Baru" dihapus; pengaturan buka/tutup, tautan, filter status, Tandai diverifikasi, Tolak, dan Terima (jadikan siswa aktif) kini ada di menu **SPMB & Pendaftaran**. Pendaftar online juga bisa langsung dicetak formulirnya. Tahun ajaran pendaftaran wajib berbentuk 2027/2028.
+- migrasi-v12.sql menyalin pendaftar lama (tabel pendaftar) ke spmb satu kali. Yang tidak ikut tersalin: pendaftar tanpa jenjang, dan yang NISN + jenjang-nya kembar dengan data lain pada tahun ajaran yang sama. Tabel pendaftar tidak dihapus; periksa isinya bila perlu.
+- **Riwayat Perubahan** (menu baru, hak akses riwayat.lihat): menggabungkan riwayat lulusan (lulusan_log) dengan riwayat baru untuk Data Siswa, Surat, SPMB, dan pengaturan pendaftaran (tabel audit_log). Menghapus siswa, surat, atau pendaftar menyimpan salinan datanya. Jika migrasi-v12.sql belum dijalankan, perubahan data tetap berhasil tetapi tidak tercatat.
+- Tahun ajaran bawaan SPMB tidak lagi dikunci 2026/2027 melainkan mengikuti tahun ajaran berjalan (Juli-Juni).
+- Jumlah fungsi server: 7 dari 12.
+
+## Versi 5.6: Laporan lintas menu (tanpa migrasi database)
+Menu Laporan kini memuat laporan dari semua menu, dikelompokkan di daftar jenis laporan. Kelompok yang tampil mengikuti hak akses pengguna (mis. laporan SPMB hanya muncul bila punya ppdb.lihat). Semua laporan memakai kop, tanda tangan, Unduh Word, Cetak PDF, dan Simpan JPG yang sama dengan laporan ijazah.
+- **Ringkasan**: ringkasan data lembaga (siswa, pendaftar, lulusan, blanko).
+- **Pendaftaran (SPMB)**: rekap pendaftar (per jenjang, L/P, jenis, KIP, asal dan status pendaftaran, kelengkapan berkas); daftar pendaftar; pendaftar online per status; pendaftar dengan berkas belum lengkap.
+- **Data siswa**: rekap siswa per kelas; daftar siswa; mutasi siswa (pindah, lulus, nonaktif) per periode; siswa aktif dengan data belum lengkap.
+- **Surat**: register surat keluar per periode (tanpa periode, memakai tahun berjalan).
+- **Lulusan**: rekap lulusan per tahun dan jenjang; ijazah belum diambil.
+- **Aktivitas**: riwayat perubahan data per periode (maksimal 300 catatan terbaru).
+Kode laporan baru ada di public/laporan-lain.js; menambah laporan cukup menambah satu entri di sana.
+
+## Versi 5.7: Upload Data Siswa dari Word, PDF, dan gambar; menu dikelompokkan jadi sub menu (tanpa migrasi database)
+- **Upload Data Siswa** kini menerima Excel (.xlsx), CSV, **Word (.docx)**, **PDF**, dan **JPG/PNG** (boleh ditarik ke kotak unggah). Semua dibaca di peramban, tidak dikirim ke server, dan memakai pratinjau + pilihan Lewati/Perbarui yang sama; tidak ada yang tersimpan sebelum menekan Simpan.
+  - Word: tabel dengan kolom "Nama" dibaca langsung (judul kolom lain seperti NISN, Tanggal Lahir dikenali seperti Excel). Tanpa tabel, teks dibaca per baris.
+  - PDF: teks dan tabel dibaca dengan pdf.js (salinan lokal di public/lib/, lisensi Apache-2.0). PDF hasil scan dibaca dengan OCR (maks. 10 halaman).
+  - Gambar dan PDF scan: OCR tesseract.js 5.1.1 + data bahasa Indonesia dari CDN jsdelivr (perlu internet; unduhan pertama beberapa MB). Hasil OCR SELALU tampil di kotak "Periksa hasil pembacaan" untuk diperbaiki dulu. Untuk memakai OCR tanpa internet, salin tesseract.js (worker, core, dan ind.traineddata.gz) ke public/ dan ubah UP.OCR / UP.LANG di public/upload-siswa.js.
+  - Format .doc dan .xls lama tidak didukung (simpan ulang sebagai .docx / .xlsx). Maks. 20 MB per berkas dan 10.000 baris.
+- **Sub menu** di sidebar: Lulusan & Ijazah (Data Lulusan, Tambah Lulusan, Impor CSV, Blanko Ijazah, Tambah Stok Blanko), Kesiswaan (Data Siswa, Upload Data Siswa, SPMB & Pendaftaran, Surat), Laporan (Laporan, Buku Induk, Riwayat Perubahan), dan Pengaturan (Identitas Lembaga, Insert Logo, Pengguna & Peran, Ganti Kata Sandi). Grup bisa dibuka/ditutup (diingat per peramban), terbuka otomatis sesuai halaman aktif, ikut pencarian menu, dan grup tanpa hak akses disembunyikan. Mode menu ciut (ikon saja) tetap menampilkan semua ikon.
+- Content-Security-Policy (Report-Only) di vercel.json disesuaikan untuk OCR (jsdelivr, worker, WebAssembly).

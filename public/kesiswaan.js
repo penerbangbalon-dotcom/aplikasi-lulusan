@@ -22,15 +22,14 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#t6').innerHTML = `<div class="mc up srch"><div class="fr"><button class="p" data-iz="surat.buat" onclick="srForm('aktif')">+ Surat Keterangan Aktif</button><button class="p" data-iz="surat.buat" onclick="srForm('diterima')">+ Menerima Siswa Pindahan</button><button class="p" data-iz="surat.buat" onclick="srForm('mutasi')">+ Surat Mutasi (Keluar)</button><button class="p" data-iz="surat.buat" onclick="srForm('panggilan')">+ Panggilan Orang Tua</button><button class="p" data-iz="surat.buat" onclick="srForm('pernyataan')">+ Pernyataan Orang Tua</button></div>
 <div class="fr"><select id="sr-j" onchange="srCari()"><option value="">Semua jenis surat</option><option value="aktif">Surat Keterangan Aktif</option><option value="diterima">Menerima Siswa Pindahan</option><option value="mutasi">Mutasi (Keluar)</option><option value="panggilan">Panggilan Orang Tua</option><option value="pernyataan">Pernyataan Orang Tua</option></select><input id="sr-t" type="number" placeholder="Tahun surat" oninput="srTunda()"><input id="sr-q" type="search" placeholder="Cari nama atau nomor surat" oninput="srTunda()"></div>
 <div class="cnt" id="sr-cnt"></div><div id="sr-rows"></div></div>`;
-  $('#t7').innerHTML = `<div class="mc up srch"><div id="kp-info" class="dc" style="margin:0 0 10px"></div>
-<div class="fr"><select id="kp-st" onchange="kpCari()"><option value="">Semua status</option><option value="baru">Baru masuk</option><option value="diverifikasi">Diverifikasi</option><option value="diterima">Diterima</option><option value="ditolak">Ditolak</option></select><input id="kp-q" type="search" placeholder="Cari nama, no. pendaftaran, NISN, NIK" oninput="kpTunda()"></div>
-<div class="cnt" id="kp-cnt"></div><div id="kp-rows"></div></div>`;
   $('#t8').innerHTML = `<div class="mc up srch"><div class="dc" style="margin:0 0 12px"><div class="dh"><h3>Upload Data Siswa</h3></div>
-<p style="margin:0 0 8px;font-size:14px">Unggah data siswa dari file <b>Excel (.xlsx)</b> atau <b>CSV</b>. Sebelum disimpan, Anda akan melihat pratinjau dan daftar baris yang salah. Tidak ada data yang masuk sebelum Anda menekan Simpan.</p>
+<p style="margin:0 0 8px;font-size:14px">Unggah data siswa dari file <b>Excel (.xlsx)</b>, <b>CSV</b>, <b>Word (.docx)</b>, <b>PDF</b>, atau <b>foto/gambar (JPG, PNG)</b>. Sebelum disimpan, Anda akan melihat pratinjau dan daftar baris yang salah. Tidak ada data yang masuk sebelum Anda menekan Simpan.</p>
 <ol style="margin:0 0 10px 18px;padding:0;font-size:13.5px;line-height:1.6"><li>Unduh template, isi data siswa (hanya kolom <b>Nama</b> yang wajib).</li><li>Atau pakai file hasil menu <b>Unduh Data Siswa</b> di aplikasi absensi, tanpa perlu diubah.</li><li>Pilih berkas di bawah, periksa pratinjau, lalu Simpan.</li></ol>
 <div class="fr"><button onclick="ksTemplate()">Unduh template Excel</button><button onclick="ksTemplateCsv()">Unduh template CSV</button></div></div>
-<div class="dc" style="margin:0"><label style="font-size:14px;color:var(--ink)">Pilih berkas Excel atau CSV<input id="up-f" type="file" accept=".xlsx,.csv" onchange="ksImpor(this)" style="margin-top:6px"></label>
-<small class="mut" style="display:block;margin-top:8px">Maksimal 10.000 baris. Siswa yang sudah ada dikenali dari NISN + Jenjang. Pilihan "Lewati" atau "Perbarui" muncul di pratinjau. Format .xls lama belum didukung (simpan ulang sebagai .xlsx).</small></div></div>`;
+<div class="dc" style="margin:0" id="up-drop" ondragover="event.preventDefault();this.style.outline='2px dashed var(--brand,#1d4ed8)'" ondragleave="this.style.outline=''" ondrop="event.preventDefault();this.style.outline='';const f=event.dataTransfer.files[0];f&&ksBerkas(f)"><label style="font-size:14px;color:var(--ink)">Pilih berkas (atau tarik ke sini): Excel, CSV, Word, PDF, JPG/PNG<input id="up-f" type="file" accept=".xlsx,.csv,.docx,.pdf,.jpg,.jpeg,.png,image/jpeg,image/png" onchange="ksImpor(this)" style="margin-top:6px"></label>
+<small class="mut" style="display:block;margin-top:8px">Maksimal 10.000 baris. Siswa yang sudah ada dikenali dari NISN + Jenjang. Pilihan "Lewati" atau "Perbarui" muncul di pratinjau. Format .xls dan .doc lama belum didukung (simpan ulang sebagai .xlsx / .docx).</small>
+<ul style="margin:10px 0 0 18px;padding:0;font-size:13px;line-height:1.6;color:var(--ink)"><li><b>Excel/CSV</b>: paling akurat. Pakai template di atas.</li><li><b>Word</b>: tabel dengan kolom <b>Nama</b> dibaca langsung, kolom lain mengikuti judulnya (NISN, Tanggal Lahir, dst.).</li><li><b>PDF</b>: teks dan tabel dibaca otomatis. PDF hasil scan dibaca dengan OCR.</li><li><b>Foto/gambar</b>: dibaca dengan OCR, jadi bisa salah baca. Hasilnya <b>selalu ditampilkan dulu</b> untuk Anda periksa dan perbaiki sebelum masuk pratinjau.</li></ul>
+<small class="mut" style="display:block;margin-top:6px">Berkas dibaca di peramban Anda dan tidak dikirim ke server. OCR memerlukan koneksi internet (mengunduh pembaca teks sekali).</small></div></div>`;
   document.body.insertAdjacentHTML('beforeend', `
 <dialog id="ks-d"><form method="dialog" onsubmit="ksSimpan(event);return false"><h3 id="ks-dt" style="margin:0 0 12px;font-size:16px">Data siswa</h3><div class="g" id="ks-f"></div>
 <div class="bar" style="margin:14px 0 0;justify-content:end"><button type="button" class="adm" id="ks-hp" onclick="ksHapus()">Hapus</button><button type="button" onclick="this.closest('dialog').close()">Batal</button><button class="p">Simpan</button></div></form></dialog>
@@ -113,16 +112,21 @@ async function ksBerkas(f) {
   try {
     if (/\.xlsx$/.test(nm)) rows = await ksBacaExcel(f);
     else if (/\.xls$/.test(nm)) return alert('Format .xls (Excel lama) tidak didukung. Buka di Excel, pilih Simpan Sebagai, lalu pilih format .xlsx atau CSV.');
+    else if (/\.doc$/.test(nm)) return alert('Format .doc (Word lama) tidak didukung. Buka di Word, pilih Simpan Sebagai, lalu pilih format .docx.');
     else if (/\.(csv|txt)$/.test(nm)) rows = ksBacaCsv(await f.text());
-    else return alert('Pilih berkas Excel (.xlsx) atau CSV (.csv).');
+    else if (/\.(docx|pdf|jpe?g|png)$/.test(nm) || /^image\/(jpeg|png)$/.test(f.type)) return ksBacaLain(f); // upload-siswa.js
+    else return alert('Pilih berkas Excel (.xlsx), CSV, Word (.docx), PDF, atau gambar (JPG/PNG).');
   } catch (e) { return alert(e.message); }
+  return ksSiapkan(rows, f.name);
+}
+async function ksSiapkan(rows, nama) {
   if (rows.length < 2) return alert('Berkas kosong atau hanya berisi baris judul kolom');
   const h = rows[0].v.map(x => x.trim());
   if (!h.some(x => /^nama( lengkap)?$/i.test(x))) return alert('Baris pertama harus berisi judul kolom, minimal "Nama". Judul yang terbaca: ' + h.filter(Boolean).join(', '));
   if (rows.length - 1 > 10000) return alert('Terlalu banyak baris (' + (rows.length - 1) + '). Maksimal 10.000 baris per berkas.');
   KI = { mode: 'lewati', seq: 0, baris: rows.slice(1).map(({ v, n }) => { const o = { _baris: n }; h.forEach((k, i) => { if (k) o[k] = (v[i] || '').trim(); }); return o; }) };
   if (JSON.stringify(KI.baris).length > 4e6) { KI = null; return alert('Berkas terlalu besar untuk dikirim sekali. Pecah menjadi beberapa berkas.'); }
-  $('#ks-if').textContent = f.name + ' • ' + KI.baris.length + ' baris data'; $('[name=ks-m][value=lewati]').checked = true; $('#ks-di').showModal(); await ksPrat();
+  $('#ks-if').textContent = nama + ' • ' + KI.baris.length + ' baris data'; $('[name=ks-m][value=lewati]').checked = true; $('#ks-di').showModal(); await ksPrat();
 }
 const TPL = ['Nama', 'NISN', 'NIS', 'NIK', 'Jenis Kelamin', 'Tempat Lahir', 'Tanggal Lahir', 'Nama Ayah', 'Nama Ibu', 'Alamat', 'No HP', 'Jenjang', 'Kelas', 'Angkatan', 'Asal Sekolah', 'Status'];
 const TPL_CONTOH = ['Contoh Siswa', '0123456789', '2025001', '3215000000000000', 'L', 'Karawang', '17-08-2012', 'Nama Ayah', 'Nama Ibu', 'Dusun I RT 01 RW 01 Desa ...', '081234567890', 'Paket B', '8 A', '2025', 'SMP Negeri 1', 'aktif'];
@@ -287,30 +291,7 @@ function srCetak(i, fmt) {
   else keluarkan(fmt, html, 'portrait', nm);
 }
 
-// ================= PENDAFTARAN SISWA BARU =================
-let KP = [], kpT, KPC = {};
-function kpTunda() { clearTimeout(kpT); kpT = setTimeout(kpCari, 300); }
-async function ppdbMuat() {
-  try { KPC = await api('ppdb?pengaturan=1'); } catch (e) { KPC = {}; }
-  const url = location.origin + '/daftar.html';
-  $('#kp-info').innerHTML = `<div class="dh"><h3>Pendaftaran ${KPC.buka ? '<span class="tag s-diambil">DIBUKA</span>' : '<span class="tag s-duplikat">DITUTUP</span>'}</h3><button class="p" data-iz="ppdb.kelola" onclick="kpPeng()">Atur pendaftaran</button></div>
-<p class="mut" style="margin:0 0 6px;font-size:13px">Tahun ajaran: <b>${E(KPC.tahun_ajaran) || '-'}</b>. Bagikan tautan ini kepada calon siswa:</p>
-<div style="display:flex;gap:8px;flex-wrap:wrap"><input readonly value="${E(url)}" onclick="this.select()" style="flex:1;min-width:220px"><button onclick="navigator.clipboard&&navigator.clipboard.writeText('${E(url)}').then(()=>alert('Tautan disalin'))">Salin tautan</button></div>`;
-  terap(); kpCari();
-}
-async function kpCari() {
-  clearTimeout(kpT); KP = await api('ppdb?' + new URLSearchParams({ status: $('#kp-st').value, q: $('#kp-q').value.trim() }));
-  $('#kp-cnt').textContent = KP.length + ' pendaftar';
-  const kel = can('ppdb.kelola');
-  $('#kp-rows').innerHTML = KP.map((r, i) => `<div class="lc"><div class="lav j${E((r.jenjang || '').slice(-1))}">${E(ini(r.nama))}</div><div class="lb"><b>${E(r.nama)}</b><small>${E(r.no_daftar) || '-'} · ${r.jenis == 'pindahan' ? 'Pindahan' : 'Siswa baru'}${r.asal_sekolah ? ' dari ' + E(r.asal_sekolah) : ''}</small>
-<div class="tg"><span class="tag j${E((r.jenjang || '').slice(-1))}">${E(r.jenjang) || '-'}</span><span class="tag">${E(r.tahun_ajaran) || '-'}</span><span class="tag ${kStat[r.status] || ''}">${E(r.status)}</span></div>
-<small>${E([r.tempat_lahir, kTg(r.tgl_lahir)].filter(Boolean).join(', '))} · HP ${E(r.hp) || '-'}${r.nik ? ' · NIK ' + E(r.nik) : ''}${r.nisn ? ' · NISN ' + E(r.nisn) : ''}</small>
-<small>${E([r.ayah && 'Ayah: ' + r.ayah, r.ibu && 'Ibu: ' + r.ibu].filter(Boolean).join(' · '))}${r.alamat ? ' · ' + E(r.alamat) : ''}</small>
-<div class="ac">${kel && r.status != 'diterima' ? `<button class="p" onclick="kpTerima(${i})">Terima (jadikan siswa)</button>${r.status == 'baru' ? `<button onclick="kpStatus(${r.id},'diverifikasi')">Tandai diverifikasi</button>` : ''}${r.status != 'ditolak' ? `<button onclick="kpStatus(${r.id},'ditolak')">Tolak</button>` : ''}` : ''}${kel ? `<button onclick="kpHapus(${r.id})">Hapus</button>` : ''}</div></div></div>`).join('')
-    || '<div class="kosong">Belum ada pendaftar.</div>';
-}
-async function kpStatus(id, status) { let catatan; if (status == 'ditolak') { catatan = prompt('Alasan penolakan (opsional):'); if (catatan === null) return; } await api('ppdb', { aksi: 'status', id, status, catatan }); kpCari(); }
-async function kpTerima(i) { const r = KP[i], kelas = prompt(`Terima ${r.nama} sebagai siswa aktif.\nKelas (boleh dikosongkan):`, ''); if (kelas === null) return; await api('ppdb', { aksi: 'terima', id: r.id, kelas }); alert('Pendaftar diterima dan masuk ke Data Siswa.'); kpCari(); }
-async function kpHapus(id) { if (!confirm('Hapus data pendaftar ini?')) return; await api('ppdb?id=' + id, null, 'DELETE'); kpCari(); }
+// ================= PENGATURAN PENDAFTARAN ONLINE =================
+let KPC = {}; // pengaturan pendaftaran online (daftar & verifikasi ada di menu SPMB, lihat spmb.js)
 function kpPeng() { $('#kp-buka').checked = !!KPC.buka; $('#kp-ta').value = KPC.tahun_ajaran || ''; $('#kp-if').value = KPC.info || ''; $('#kp-d').showModal(); }
-async function kpSimpanPeng(e) { await api('ppdb', { aksi: 'pengaturan', buka: $('#kp-buka').checked, tahun_ajaran: $('#kp-ta').value, info: $('#kp-if').value }); $('#kp-d').close(); ppdbMuat(); }
+async function kpSimpanPeng(e) { await api('ppdb', { aksi: 'pengaturan', buka: $('#kp-buka').checked, tahun_ajaran: $('#kp-ta').value, info: $('#kp-if').value }); $('#kp-d').close(); smOnline(); }

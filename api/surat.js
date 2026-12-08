@@ -1,6 +1,7 @@
 const { pool, auth, fail, err } = require('./_lib');
 const { tgl } = require('./_impor');
 const { bersih, t } = require('./_siswa');
+const { audit } = require('./_audit');
 const JENIS = ['aktif', 'diterima', 'mutasi', 'panggilan', 'pernyataan'];
 
 module.exports = async (req, res) => {
@@ -21,8 +22,10 @@ module.exports = async (req, res) => {
     }
     if (req.method === 'DELETE') {
       const id = +req.query.id; if (!Number.isInteger(id)) throw err(400, 'ID tidak valid');
-      const r = await pool.query('delete from surat where id=$1', [id]);
+      const r = await pool.query('delete from surat where id=$1 returning jenis,nomor,tahun,urut,tgl_surat::text tgl_surat,nama,data', [id]);
       if (!r.rowCount) throw err(404, 'Surat tidak ditemukan');
+      const x = r.rows[0];
+      await audit(null, [{ tabel: 'surat', id, aksi: 'hapus', nama: x.nama, detail: { salinan: x }, oleh: u.oleh }]);
       return res.json({ ok: 1 });
     }
     if (req.method !== 'POST') return res.status(405).end();
@@ -55,6 +58,9 @@ module.exports = async (req, res) => {
       const r = await c.query(`insert into surat(jenis,nomor,tahun,urut,tgl_surat,siswa_id,nama,data,oleh) values($1,$2,$3,$4,$5,$6,$7,$8,$9)
         returning id,jenis,nomor,tahun,urut,tgl_surat,siswa_id,nama,data,oleh,dibuat`, [b.jenis, nomor, th, urut, tg, siswaId, nama, JSON.stringify(data), u.oleh]);
       await c.query('commit');
+      await audit(c, [{ tabel: 'surat', id: r.rows[0].id, aksi: 'buat', nama, detail: { jenis: b.jenis, nomor }, oleh: u.oleh },
+        b.jenis === 'mutasi' ? { tabel: 'siswa', id: siswaId, aksi: 'ubah', nama, detail: { perubahan: [{ k: 'status', lama: null, baru: 'pindah' }], dari: 'surat mutasi ' + nomor }, oleh: u.oleh } : null,
+        b.jenis === 'diterima' && b.tambah_siswa && siswaId ? { tabel: 'siswa', id: siswaId, aksi: 'tambah', nama, detail: { dari: 'surat penerimaan ' + nomor }, oleh: u.oleh } : null]);
       return res.json(r.rows[0]);
     } catch (e) {
       await c.query('rollback').catch(() => {});

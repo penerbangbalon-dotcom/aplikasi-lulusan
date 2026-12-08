@@ -31,12 +31,13 @@ document.addEventListener('DOMContentLoaded', () => {
 #sm-pv{max-width:900px;width:96%;max-height:94vh;padding:12px;background:#e5e9f2}.smpvh{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;position:sticky;top:0;z-index:3;background:#e5e9f2;padding-bottom:6px}.smpvh b{flex:1 1 180px;text-align:center;font-size:14px}.smpvh button{border-radius:10px;padding:7px 12px;font-size:13px}.smpvh button.p{background:#2563eb;border-color:#2563eb;color:#fff}
 #sm-pvw{overflow:auto;max-height:76vh}.smpage{width:794px;background:#fff;padding:30px 36px;box-sizing:border-box;box-shadow:0 2px 14px rgba(0,0,0,.18);margin:0 auto}
 </style>`);
-  $('#t9').innerHTML = `<div class="mc up srch"><div class="dc" id="sm-ring" style="margin:0 0 12px"></div>
+  $('#t9').innerHTML = `<div class="mc up srch"><div class="dc" id="sm-onl" style="margin:0 0 12px"></div><div class="dc" id="sm-ring" style="margin:0 0 12px"></div>
 <div class="sbx"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="sm-q" type="search" placeholder="Cari nama peserta didik..." autocomplete="off" oninput="smTunda()" onkeydown="if(event.key=='Enter')smTampil()"></div>
 <label class="smck"><input type="checkbox" id="sm-lebih" onchange="smTampil()"> Cari juga di NISN, NIK, asal sekolah, nama orang tua, alamat, dan no. HP</label>
 <div class="chips" id="sm-jc"><button class="on" onclick="smJen('',this)">Semua</button><button onclick="smJen('Paket A',this)">Paket A</button><button onclick="smJen('Paket B',this)">Paket B</button><button onclick="smJen('Paket C',this)">Paket C</button></div>
 <div class="fr w"><select id="sm-th" onchange="smTahun(this.value)"></select><select id="sm-kl" onchange="smTampil()"></select>
 <select id="sm-js" onchange="smTampil()"><option value="">Semua status daftar</option><option value="baru">Baru</option><option value="pindahan">Pindahan</option><option value="do">DO / putus sekolah</option></select>
+<select id="sm-sd" onchange="smTampil()"><option value="">Pendaftaran online: semua</option><option value="baru">Online: baru masuk</option><option value="diverifikasi">Online: diverifikasi</option><option value="diterima">Online: diterima</option><option value="ditolak">Online: ditolak</option></select>
 <select id="sm-pg" onchange="smTampil()"><option value="">Semua program</option><option value="Reguler">Reguler</option><option value="Non reguler">Non reguler</option></select>
 <select id="sm-kp" onchange="smTampil()"><option value="">KIP: semua</option><option value="Ya">Penerima KIP</option><option value="Tidak">Bukan penerima KIP</option></select>
 <select id="sm-bk" onchange="smTampil()"><option value="">Berkas: semua</option>${Object.entries(SMB).map(([k, l]) => `<option value="${k}">Belum ada ${l}</option>`).join('')}</select>
@@ -68,6 +69,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // ================= data, filter, dan pencarian =================
 async function smMuat() {
+  smOnline();
   const d = await api('spmb'); SM.all = d.rows || []; SM.tahun = d.tahun || [];
   if (!SM.th || (SM.tahun.length && !SM.tahun.includes(SM.th))) SM.th = SM.tahun[0] || '2026/2027';
   smData();
@@ -84,7 +86,7 @@ function smData() {
 function smTahun(v) { SM.th = v; SM.sel.clear(); smData(); }
 function smTunda() { clearTimeout(smT); smT = setTimeout(smTampil, 160); }
 function smJen(v, el) { SM.jen = v; document.querySelectorAll('#sm-jc button').forEach(x => x.classList.toggle('on', x == el)); smTampil(); }
-function smReset() { SM.jen = ''; document.querySelectorAll('#sm-jc button').forEach((x, i) => x.classList.toggle('on', i == 0)); $('#sm-q').value = ''; $('#sm-lebih').checked = false; ['#sm-kl', '#sm-js', '#sm-pg', '#sm-kp', '#sm-bk', '#sm-ms'].forEach(s => $(s).value = ''); smTampil(); }
+function smReset() { SM.jen = ''; document.querySelectorAll('#sm-jc button').forEach((x, i) => x.classList.toggle('on', i == 0)); $('#sm-q').value = ''; $('#sm-lebih').checked = false; ['#sm-kl', '#sm-js', '#sm-sd', '#sm-pg', '#sm-kp', '#sm-bk', '#sm-ms'].forEach(s => $(s).value = ''); smTampil(); }
 
 // daftar masalah data per pendaftar: [{k: kategori, t: teks}]
 function smHitung() {
@@ -103,13 +105,13 @@ function smHitung() {
 const smMasalah = r => SM.m.get(r.id) || [];
 function smF() {
   const q = $('#sm-q').value.trim().toLowerCase().split(/\s+/).filter(Boolean), luas = $('#sm-lebih').checked;
-  const kl = $('#sm-kl').value, js = $('#sm-js').value, pg = $('#sm-pg').value, kp = $('#sm-kp').value, bk = $('#sm-bk').value, ms = $('#sm-ms').value;
+  const kl = $('#sm-kl').value, sd = $('#sm-sd').value, js = $('#sm-js').value, pg = $('#sm-pg').value, kp = $('#sm-kp').value, bk = $('#sm-bk').value, ms = $('#sm-ms').value;
   return SM.rows.filter(r => {
     if (SM.jen && r.jenjang != SM.jen) return false;
-    if (kl && r.kelas != kl) return false; if (js && r.jenis != js) return false; if (pg && r.program != pg) return false; if (kp && r.kip != kp) return false;
+    if (sd && r.status_daftar != sd) return false; if (kl && r.kelas != kl) return false; if (js && r.jenis != js) return false; if (pg && r.program != pg) return false; if (kp && r.kip != kp) return false;
     if (bk && (r.berkas || {})[bk]) return false;
     if (ms) { const m = smMasalah(r); if (ms == 'any' ? !m.length : !m.some(x => x.k == ms)) return false; }
-    if (q.length) { const h = (r.nama + (luas ? ' ' + [r.nisn, r.nik, r.no_kk, r.asal_sekolah, r.ayah, r.ibu, r.alamat, r.hp_siswa, r.hp_ortu].join(' ') : '')).toLowerCase(); if (!q.every(k => h.includes(k))) return false; }
+    if (q.length) { const h = (r.nama + (luas ? ' ' + [r.no_daftar, r.nisn, r.nik, r.no_kk, r.asal_sekolah, r.ayah, r.ibu, r.alamat, r.hp_siswa, r.hp_ortu].join(' ') : '')).toLowerCase(); if (!q.every(k => h.includes(k))) return false; }
     return true;
   });
 }
@@ -120,7 +122,7 @@ function smRing() {
   $('#sm-ring').innerHTML = `<div class="dh"><h3>SPMB ${E(SM.th)}</h3><small class="mut">${n} pendaftar</small></div><div class="smg">`
     + t(n, 'Total pendaftar', lp(R)) + ['A', 'B', 'C'].map(x => t(j('Paket ' + x).length, 'Paket ' + x, lp(j('Paket ' + x)), `smJen('Paket ${x}',document.querySelectorAll('#sm-jc button')[${'ABC'.indexOf(x) + 1}])`)).join('')
     + t(R.filter(r => r.jenis != 'baru').length, 'Pindahan / DO', `${R.filter(r => r.jenis == 'baru').length} siswa baru`) + t(R.filter(r => r.kip == 'Ya').length, 'Penerima KIP', '')
-    + t(bk + '%', 'Berkas terkumpul', 'rata-rata dari 9 jenis berkas') + t(bad, 'Perlu dicek', 'klik untuk rinci', 'smCek()') + '</div>';
+    + t(bk + '%', 'Berkas terkumpul', 'rata-rata dari 9 jenis berkas') + t(R.filter(r => r.status_daftar == 'baru').length, 'Online: perlu verifikasi', 'klik untuk lihat', "$('#sm-sd').value='baru';smTampil()") + t(bad, 'Perlu dicek', 'klik untuk rinci', 'smCek()') + '</div>';
 }
 
 // ================= daftar kartu =================
@@ -138,11 +140,11 @@ function smTampil() {
   $('#sm-rows').innerHTML = L.slice(0, maks).map(r => {
     const m = smMasalah(r), nb = smBerkasN(r), kurang = Object.keys(SMB).filter(k => !(r.berkas || {})[k]).map(k => SMB[k]).join(', ');
     return `<div class="lc"><label class="smc"><input type="checkbox" ${SM.sel.has(r.id) ? 'checked' : ''} onchange="smPilih(${r.id},this.checked)" aria-label="Pilih ${E(r.nama)}"></label><div class="lav j${E((r.jenjang || '').slice(-1))}">${E(ini(r.nama))}</div><div class="lb"><b>${E(r.nama)}</b>
-<small>No. ${r.no_urut ? String(r.no_urut).padStart(3, '0') : '-'} · Daftar ${kTg(r.tgl_daftar) || '-'} · NISN ${E(r.nisn) || '-'}</small>
-<div class="tg"><span class="tag j${E((r.jenjang || '').slice(-1))}">${E(r.jenjang)}</span><span class="tag">${r.kelas ? 'Kelas ' + E(r.kelas) : 'Kelas -'}</span><span class="tag ${r.jenis == 'baru' ? 's-diambil' : 's-tercetak'}">${SMJ[r.jenis] || ''}</span>${r.kip == 'Ya' ? '<span class="tag s-lulus">KIP</span>' : ''}${r.program == 'Non reguler' ? '<span class="tag">Non reguler</span>' : ''}${r.siswa_id ? '<span class="tag s-diambil">Sudah jadi siswa</span>' : ''}
+<small>No. ${r.no_urut ? String(r.no_urut).padStart(3, '0') : '-'}${r.no_daftar ? ' (' + E(r.no_daftar) + ')' : ''} · Daftar ${kTg(r.tgl_daftar) || '-'} · NISN ${E(r.nisn) || '-'}</small>
+<div class="tg"><span class="tag j${E((r.jenjang || '').slice(-1))}">${E(r.jenjang)}</span><span class="tag">${r.kelas ? 'Kelas ' + E(r.kelas) : 'Kelas -'}</span><span class="tag ${r.jenis == 'baru' ? 's-diambil' : 's-tercetak'}">${SMJ[r.jenis] || ''}</span>${r.kip == 'Ya' ? '<span class="tag s-lulus">KIP</span>' : ''}${r.program == 'Non reguler' ? '<span class="tag">Non reguler</span>' : ''}${r.sumber == 'publik' ? '<span class="tag">Daftar online</span>' : ''}${r.status_daftar ? `<span class="tag ${kStat[r.status_daftar] || ''}">${E(r.status_daftar)}</span>` : ''}${r.siswa_id ? '<span class="tag s-diambil">Sudah jadi siswa</span>' : ''}
 <span class="tag ${nb == 9 ? 's-diambil' : nb >= 5 ? 's-tercetak' : 's-duplikat'}" title="${nb == 9 ? 'Berkas lengkap' : 'Belum ada: ' + E(kurang)}">Berkas ${nb}/9</span>${m.length ? `<span class="tag s-duplikat" title="${E(m.map(x => x.t).join('; '))}">⚠ ${m.length} data dicek</span>` : ''}</div>
 <small>${E([r.tempat_lahir, kTg(r.tgl_lahir)].filter(Boolean).join(', ')) || '-'} · ${r.jk == 'L' ? 'Laki-laki' : r.jk == 'P' ? 'Perempuan' : '-'}${r.hp_siswa || r.hp_ortu ? ' · HP ' + E(r.hp_siswa || r.hp_ortu) : ''}${r.asal_sekolah ? ' · dari ' + E(r.asal_sekolah) : ''}</small>
-<div class="ac"><button class="p" onclick="smGen([${r.id}])">Generate formulir</button>${kel ? `<button onclick="smForm(${r.id})">Ubah / lengkapi data</button>` : ''}${kel && !r.siswa_id ? `<button onclick="smJadikan([${r.id}])">Jadikan siswa aktif</button>` : ''}</div></div></div>`;
+<div class="ac"><button class="p" onclick="smGen([${r.id}])">Generate formulir</button>${kel ? `<button onclick="smForm(${r.id})">Ubah / lengkapi data</button>` : ''}${kel && r.status_daftar == 'baru' ? `<button onclick="smStatus(${r.id},'diverifikasi')">Tandai diverifikasi</button>` : ''}${kel && !r.siswa_id && r.status_daftar && r.status_daftar != 'ditolak' ? `<button onclick="smStatus(${r.id},'ditolak')">Tolak</button>` : ''}${kel && r.status_daftar == 'ditolak' && !r.siswa_id ? `<button onclick="smStatus(${r.id},'baru')">Buka lagi</button>` : ''}${kel && !r.siswa_id && r.status_daftar != 'ditolak' ? `<button ${r.status_daftar ? 'class="p"' : ''} onclick="smJadikan([${r.id}])">${r.status_daftar ? 'Terima (jadikan siswa aktif)' : 'Jadikan siswa aktif'}</button>` : ''}</div></div></div>`;
   }).join('') || `<div class="kosong">${SM.rows.length ? 'Tidak ada pendaftar yang cocok dengan pencarian atau filter.' : 'Belum ada data SPMB untuk tahun ajaran ini. Jalankan impor-spmb-2627.sql di database, atau pakai tombol Upload Excel/CSV.'}</div>`;
   smBar();
 }
@@ -296,3 +298,18 @@ function smRekapHtml() {
 }
 function smRekap() { $('#sm-rkb').innerHTML = smRekapHtml(); $('#sm-rk').showModal(); }
 function smRekapOut(fmt) { keluarkan(fmt, smRekapHtml(), 'portrait', 'Rekap SPMB ' + SM.th.replace('/', '-')); }
+
+// ================= pendaftaran online: pengaturan dan verifikasi =================
+async function smOnline() {
+  try { KPC = await api('ppdb?pengaturan=1'); } catch (e) { KPC = {}; }
+  const url = location.origin + '/daftar.html';
+  $('#sm-onl').innerHTML = `<div class="dh"><h3>Pendaftaran online ${KPC.buka ? '<span class="tag s-diambil">DIBUKA</span>' : '<span class="tag s-duplikat">DITUTUP</span>'}</h3><button class="p" data-iz="ppdb.kelola" onclick="kpPeng()">Atur pendaftaran online</button></div>
+<p class="mut" style="margin:0 0 6px;font-size:13px">Tahun ajaran: <b>${E(KPC.tahun_ajaran) || '-'}</b>. Calon siswa mendaftar lewat tautan ini dan langsung masuk ke daftar di bawah (tag "Daftar online"):</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><input readonly value="${E(url)}" onclick="this.select()" style="flex:1;min-width:220px"><button onclick="navigator.clipboard&&navigator.clipboard.writeText('${E(url)}').then(()=>alert('Tautan disalin'))">Salin tautan</button></div>`;
+  terap();
+}
+async function smStatus(id, status) {
+  let catatan;
+  if (status == 'ditolak') { catatan = prompt('Alasan penolakan (opsional):'); if (catatan === null) return; }
+  await api('spmb', { aksi: 'status_daftar', id, status, catatan }); await smMuat();
+}

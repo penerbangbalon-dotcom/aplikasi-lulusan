@@ -1,6 +1,8 @@
 // SPMB (v5.3): data pendaftar per tahun pelajaran, impor Excel/CSV, dan "jadikan siswa aktif".
 const { pool, auth, fail, err } = require('./_lib');
 const { tgl } = require('./_impor');
+const { audit } = require('./_audit');
+const { selisih } = require('./_log');
 
 const JENJANG = ['Paket A', 'Paket B', 'Paket C'];
 const BERKAS = ['skl', 'ijazah', 'kk', 'ktp', 'akta', 'surat_pindah', 'rapor', 'foto', 'dapodik'];
@@ -8,7 +10,7 @@ const TAMBAHAN = ['agama', 'kebutuhan_khusus', 'rt', 'rw', 'dusun', 'kelurahan',
   'ayah_tahun_lahir', 'ayah_pendidikan', 'ayah_penghasilan', 'ayah_kebutuhan', 'ibu_tahun_lahir', 'ibu_pendidikan', 'ibu_penghasilan', 'ibu_kebutuhan', 'jarak', 'waktu_tempuh', 'jml_saudara'];
 const KOL = ['tahun_ajaran', 'no_urut', 'tgl_daftar', 'nis', 'nama', 'jk', 'nisn', 'no_kk', 'nik', 'tempat_lahir', 'tgl_lahir', 'ayah', 'pekerjaan_ayah', 'ibu', 'pekerjaan_ibu', 'alamat',
   'asal_sekolah', 'tahun_lulus', 'no_ijazah_asal', 'jenjang', 'kelas', 'jenis', 'pindahan_dari', 'anak_ke', 'bb', 'tb', 'kip', 'hp_siswa', 'hp_ortu', 'referensi', 'program', 'tatap_muka', 'daring', 'catatan'];
-const SEL = 'id,' + KOL.map(k => k == 'tgl_daftar' || k == 'tgl_lahir' ? `to_char(${k},'YYYY-MM-DD') ${k}` : k).join(',') + ',berkas,tambahan,siswa_id';
+const SEL = 'id,' + KOL.map(k => k == 'tgl_daftar' || k == 'tgl_lahir' ? `to_char(${k},'YYYY-MM-DD') ${k}` : k).join(',') + ',berkas,tambahan,siswa_id,no_daftar,sumber,status_daftar';
 
 // nama kolom di berkas (huruf kecil, selain huruf/angka jadi "_") -> nama kolom di database
 const ALIAS = {
@@ -96,7 +98,7 @@ function bersih(mentah) {
 
 const kunci = v => v.nisn ? 'n|' + v.nisn + '|' + v.jenjang : 'k|' + String(v.nama || '').toLowerCase() + '|' + (v.tgl_lahir || '') + '|' + v.jenjang;
 const dupErr = e => e && e.code === '23505' ? err(409, 'Data kembar: NISN + jenjang atau nomor urut sudah dipakai pada tahun ajaran ini') : e;
-const TA = b => /^\d{4}\/\d{4}$/.test(String(b || '')) ? b : '2026/2027';
+const TA = b => { if (/^\d{4}\/\d{4}$/.test(String(b || ''))) return b; const d = new Date(), y = d.getFullYear() - (d.getMonth() < 6 ? 1 : 0); return y + '/' + (y + 1); }; // tahun ajaran berjalan (Juli-Juni)
 
 module.exports = async (req, res) => {
   const u = await auth(req, res, req.method === 'GET' ? 'ppdb.lihat' : 'ppdb.kelola'); if (!u) return;
@@ -110,8 +112,10 @@ module.exports = async (req, res) => {
     }
     if (req.method === 'DELETE') {
       const id = +req.query.id; if (!Number.isInteger(id)) throw err(400, 'ID tidak valid');
+      const lama = (await pool.query(`select ${SEL} from spmb where id=$1`, [id])).rows[0];
       const r = await pool.query('delete from spmb where id=$1', [id]);
       if (!r.rowCount) throw err(404, 'Data tidak ditemukan');
+      await audit(null, [{ tabel: 'spmb', id, aksi: 'hapus', nama: lama && lama.nama, detail: { salinan: lama }, oleh: u.oleh }]);
       return res.json({ ok: 1 });
     }
     if (req.method !== 'POST') return res.status(405).end();
@@ -132,7 +136,7 @@ module.exports = async (req, res) => {
           ada.set(r.tahun_ajaran + '|' + kunci({ nisn: r.nisn, nama: r.nm, tgl_lahir: r.tl, jenjang: r.jenjang }), r.id);
           if (r.nisn) ada.set(r.tahun_ajaran + '|' + kunci({ nisn: null, nama: r.nm, tgl_lahir: r.tl, jenjang: r.jenjang }), r.id);
         }
-        const lihat = new Set(), ringkas = { baru: 0, perbarui: 0, lewati: 0, salah: 0 };
+        const lihat = new Set(), jejak = [], ringkas = { baru: 0, perbarui: 0, lewati: 0, salah: 0 };
         for (const h of hasil) {
           if (!h.v.nama || !h.v.jenjang) { h.hasil = 'salah'; ringkas.salah++; continue; }
           h.kunci = h.v.tahun_ajaran + '|' + kunci(h.v);
@@ -150,17 +154,20 @@ module.exports = async (req, res) => {
               if (v.no_urut == null) { if (maks[v.tahun_ajaran] == null) maks[v.tahun_ajaran] = (await c.query('select coalesce(max(no_urut),0) m from spmb where tahun_ajaran=$1', [v.tahun_ajaran])).rows[0].m; v.no_urut = ++maks[v.tahun_ajaran]; }
               v.jenis = v.jenis || 'baru'; v.tatap_muka = !!v.tatap_muka; v.daring = !!v.daring;
               const bk = {}; for (const x of BERKAS) bk[x] = !!h.berkas[x];
-              await c.query(`insert into spmb(${KOL},berkas,tambahan) values(${KOL.map((_, i) => '$' + (i + 1))},$${KOL.length + 1},$${KOL.length + 2})`, [...KOL.map(k => v[k]), JSON.stringify(bk), JSON.stringify(Object.fromEntries(Object.entries(h.tambahan).filter(([, x]) => x !== '')))]);
+              const ins = await c.query(`insert into spmb(${KOL},berkas,tambahan) values(${KOL.map((_, i) => '$' + (i + 1))},$${KOL.length + 1},$${KOL.length + 2}) returning id`, [...KOL.map(k => v[k]), JSON.stringify(bk), JSON.stringify(Object.fromEntries(Object.entries(h.tambahan).filter(([, x]) => x !== '')))]);
+              jejak.push({ tabel: 'spmb', id: ins.rows[0].id, aksi: 'impor-tambah', nama: v.nama, oleh: u.oleh });
             } else if (h.hasil === 'perbarui') { // hanya kolom yang terisi di berkas yang diganti
               const ks = KOL.filter(k => k != 'tahun_ajaran' && k != 'no_urut' && h.v[k] != null);
               const sets = ks.map((k, i) => k + '=$' + (i + 1)), par = ks.map(k => h.v[k]);
               sets.push('berkas=berkas||$' + (par.length + 1) + '::jsonb'); par.push(JSON.stringify(h.berkas));
               sets.push('tambahan=tambahan||$' + (par.length + 1) + '::jsonb'); par.push(JSON.stringify(Object.fromEntries(Object.entries(h.tambahan).filter(([, x]) => x !== ''))));
               await c.query(`update spmb set ${sets}, diubah=now() where id=$${par.length + 1}`, [...par, h.id]);
+              jejak.push({ tabel: 'spmb', id: h.id, aksi: 'impor-ubah', nama: h.v.nama, detail: { kolom: ks }, oleh: u.oleh });
             }
           }
         }
         await c.query(b.simpan && !error ? 'commit' : 'rollback');
+        if (b.simpan && !error) await audit(c, jejak);
         const diabaikan = [...new Set(hasil.flatMap(h => h.dikenal))].slice(0, 30);
         return res.json({ ringkasan: ringkas, error, disimpan: !!b.simpan && !error, diabaikan,
           baris: hasil.filter(h => h.galat.length || h.peringatan.length).concat(hasil.filter(h => !h.galat.length && !h.peringatan.length)).slice(0, 2000)
@@ -173,7 +180,7 @@ module.exports = async (req, res) => {
       if (!u.izin.has('siswa.ubah')) throw err(403, 'Peran Anda tidak punya hak akses untuk mengubah Data Siswa');
       const ids = [...new Set((Array.isArray(b.ids) ? b.ids : []).map(Number).filter(Number.isInteger))];
       if (!ids.length || ids.length > 2000) throw err(400, 'Pilih 1 sampai 2.000 pendaftar');
-      const c = await pool.connect(), dibuat = [], dilewati = [];
+      const c = await pool.connect(), dibuat = [], dilewati = [], jejak = [];
       try {
         await c.query('begin');
         for (const id of ids) {
@@ -186,7 +193,8 @@ module.exports = async (req, res) => {
             const r = await c.query(`insert into siswa(nis,nisn,nik,nama,jk,tempat_lahir,tgl_lahir,ayah,ibu,alamat,hp,jenjang,kelas,angkatan,asal_sekolah,status,tgl_status)
               values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,'aktif',current_date) returning id`,
               [p.nis, p.nisn, p.nik, p.nama, p.jk, p.tempat_lahir, p.tgl_lahir, p.ayah, p.ibu, p.alamat, p.hp_siswa || p.hp_ortu, p.jenjang, kelas, ang, p.asal_sekolah]);
-            await c.query('update spmb set siswa_id=$1, diubah=now() where id=$2', [r.rows[0].id, id]);
+            await c.query("update spmb set siswa_id=$1, status_daftar='diterima', diubah=now() where id=$2", [r.rows[0].id, id]);
+            jejak.push({ tabel: 'spmb', id, aksi: 'jadikan-siswa', nama: p.nama, detail: { siswa_id: r.rows[0].id }, oleh: u.oleh }, { tabel: 'siswa', id: r.rows[0].id, aksi: 'tambah', nama: p.nama, detail: { dari: 'SPMB ' + p.tahun_ajaran }, oleh: u.oleh });
             await c.query('release savepoint s'); dibuat.push(p.nama);
           } catch (e) {
             if (e.code !== '23505') throw e;
@@ -194,8 +202,20 @@ module.exports = async (req, res) => {
           }
         }
         await c.query('commit');
+        await audit(c, jejak);
         return res.json({ ok: 1, dibuat: dibuat.length, dilewati });
       } catch (e) { await c.query('rollback').catch(() => {}); throw e; } finally { c.release(); }
+    }
+
+    // ---- verifikasi / tolak pendaftar online (menerima = "Jadikan siswa aktif") ----
+    if (b.aksi === 'status_daftar') {
+      const id = +b.id; if (!Number.isInteger(id)) throw err(400, 'ID tidak valid');
+      if (!['baru', 'diverifikasi', 'ditolak'].includes(b.status)) throw err(400, 'Status tidak valid (untuk menerima, pakai Jadikan siswa aktif)');
+      const cat = t(b.catatan); if (cat && cat.length > 400) throw err(400, 'Catatan terlalu panjang');
+      const r = await pool.query(`update spmb set status_daftar=$1, catatan=coalesce($2,catatan), diubah=now() where id=$3 and siswa_id is null returning nama`, [b.status, cat, id]);
+      if (!r.rowCount) throw err(404, 'Pendaftar tidak ditemukan atau sudah dijadikan siswa');
+      await audit(null, [{ tabel: 'spmb', id, aksi: 'status-daftar', nama: r.rows[0].nama, detail: { status: b.status, catatan: cat }, oleh: u.oleh }]);
+      return res.json({ ok: 1 });
     }
 
     // ---- tambah / ubah satu pendaftar ----
@@ -207,14 +227,18 @@ module.exports = async (req, res) => {
     try {
       if (b.id) {
         const id = +b.id; if (!Number.isInteger(id)) throw err(400, 'ID tidak valid');
+        const lama = (await pool.query(`select ${SEL} from spmb where id=$1`, [id])).rows[0];
         if (v.no_urut == null) v.no_urut = (await pool.query('select no_urut from spmb where id=$1', [id])).rows[0]?.no_urut ?? null;
         const r = await pool.query(`update spmb set ${KOL.map((k, i) => k + '=$' + (i + 1))}, berkas=$${KOL.length + 1}, tambahan=$${KOL.length + 2}, diubah=now() where id=$${KOL.length + 3} returning id`,
           [...KOL.map(k => v[k]), JSON.stringify(bk), JSON.stringify(tb), id]);
         if (!r.rowCount) throw err(404, 'Data tidak ditemukan');
+        const s = lama ? selisih(lama, v, KOL) : [];
+        if (s.length) await audit(null, [{ tabel: 'spmb', id, aksi: 'ubah', nama: v.nama, detail: { perubahan: s }, oleh: u.oleh }]);
         return res.json({ ok: 1, id });
       }
       if (v.no_urut == null) v.no_urut = (await pool.query('select coalesce(max(no_urut),0)+1 n from spmb where tahun_ajaran=$1', [v.tahun_ajaran])).rows[0].n;
       const r = await pool.query(`insert into spmb(${KOL},berkas,tambahan) values(${KOL.map((_, i) => '$' + (i + 1))},$${KOL.length + 1},$${KOL.length + 2}) returning id`, [...KOL.map(k => v[k]), JSON.stringify(bk), JSON.stringify(tb)]);
+      await audit(null, [{ tabel: 'spmb', id: r.rows[0].id, aksi: 'tambah', nama: v.nama, oleh: u.oleh }]);
       return res.json({ ok: 1, id: r.rows[0].id });
     } catch (e) { throw dupErr(e); }
   } catch (e) { fail(res, e); }
