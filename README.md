@@ -119,3 +119,4 @@ Kode laporan baru ada di public/laporan-lain.js; menambah laporan cukup menambah
 - **Beranda**: kartu *Ringkasan Data Siswa* (grafik batang L/P per kelas atau per jenjang, hanya siswa aktif, plus total dan jumlah moda) di atas Data Lembaga dan grafik kelulusan. Tampil untuk izin `siswa.lihat`.
 - **Moda Pembelajaran** (Daring / Reguler (Tatap Muka)): kolom baru `siswa.moda`, kolom TERAKHIR pada template Excel/CSV, form siswa, ekspor, dan Laporan Siswa. Pendaftar SPMB yang dijadikan siswa otomatis membawa moda-nya.
 - **Wajib jalankan `migrasi-v13.sql`** di database sebelum memakai versi ini (sudah ikut di `schema.sql` untuk instalasi baru).
+- Kartu ringkasan siswa di beranda juga menampilkan tiga kotak **Paket A / Paket B / Paket C** (jumlah siswa aktif, persentase, L/P, Reguler, Daring).
