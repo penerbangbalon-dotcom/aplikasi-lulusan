@@ -476,12 +476,13 @@ function keb(v){$('#bs').value=v;tab(2)}
 function ke3(j){tab(3);$('#lj').value=j;LAPL.ui();$('#lt').value=DY;laporan()}
 let DS=null,DSt=0;
 async function dsMuat(){if(!can('siswa.lihat'))return;try{if(!DS||Date.now()-DSt>60000){DS=await api('siswa?semua=1');DSt=Date.now()}dsGrafik()}catch(e){}}
+function dsKls(v){v=String(v||'').trim();if(!v)return'';const x=SM_KELAS.find(k=>k.toLowerCase()==v.toLowerCase());if(x)return x;const m=v.match(/(?:^|\s)(\d{1,2})(?!\d)/);if(m&&SM_KELAS[+m[1]-1])return SM_KELAS[+m[1]-1];const t=v.replace(/^kelas\s*/i,'').split(/\s+/)[0].toUpperCase();return SM_KELAS.find(k=>k.split(' ')[0]==t)||v}
 function dsGrafik(){if(!DS)return;const A=DS.filter(r=>r.status=='aktif'),L=A.filter(r=>r.jk=='L').length,P=A.filter(r=>r.jk=='P').length,rg=A.filter(r=>r.moda=='reguler').length,dr=A.filter(r=>r.moda=='daring').length,m=$('#ds-m').value;
 $('#ds-t').innerHTML=[['Siswa aktif',A.length],['Laki-laki',L],['Perempuan',P],['Reguler (tatap muka)',rg],['Daring',dr],['Moda belum diisi',A.length-rg-dr]].map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('');
 const PW={'Paket A':['#ccfbf1','#0f766e'],'Paket B':['#ffedd5','#c2410c'],'Paket C':['#dbeafe','#1d4ed8']};
 $('#ds-p').innerHTML=['Paket A','Paket B','Paket C'].map(j=>{const a=A.filter(r=>r.jenjang==j),l=a.filter(r=>r.jk=='L').length,p=a.filter(r=>r.jk=='P').length,pr=A.length?Math.round(a.length/A.length*100):0,[bg,fg]=PW[j];
 return `<div class="ds-pk" style="background:${bg};color:${fg}"><h4>${j}<span>${pr}%</span></h4><b>${a.length}</b><div class="ds-pr"><i style="width:${pr}%;background:${fg}"></i></div><p><span>Laki-laki ${l}</span><span>Perempuan ${p}</span><span>Reguler ${a.filter(r=>r.moda=='reguler').length}</span><span>Daring ${a.filter(r=>r.moda=='daring').length}</span></p></div>`}).join('');
-const gr={};A.forEach(r=>{const k=m=='kelas'?(r.kelas||''):(r.jenjang||'');(gr[k]=gr[k]||{L:0,P:0,n:0});gr[k].n++;if(r.jk=='L')gr[k].L++;else if(r.jk=='P')gr[k].P++});
+const gr={};A.forEach(r=>{const k=m=='kelas'?dsKls(r.kelas):(r.jenjang||'');(gr[k]=gr[k]||{L:0,P:0,n:0});gr[k].n++;if(r.jk=='L')gr[k].L++;else if(r.jk=='P')gr[k].P++});
 const ur=m=='kelas'?SM_KELAS:['Paket A','Paket B','Paket C'];let ks=Object.keys(gr).sort((a,b)=>{const x=ur.indexOf(a),y=ur.indexOf(b);return(x<0?999:x)-(y<0?999:y)||a.localeCompare(b)});
 const mx=Math.max(1,...ks.map(k=>Math.max(gr[k].L,gr[k].P)));$('#ds-ket').textContent=A.length?'Hanya siswa berstatus aktif':'';
 $('#ds-c').innerHTML=ks.length?ks.map(k=>{const g=gr[k],nm=k?(m=='kelas'?k.split(' ')[0]:k):(m=='kelas'?'Tanpa kelas':'Tanpa jenjang'),h=v=>Math.round(v/mx*100);
