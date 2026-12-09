@@ -1,7 +1,7 @@
 // Riwayat Perubahan (v5.5): gabungan perubahan data lulusan, siswa, surat, dan SPMB. Perlu hak akses riwayat.lihat.
 const AUD_T = { lulusan: 'Lulusan', siswa: 'Siswa', surat: 'Surat', spmb: 'SPMB', pengaturan: 'Pengaturan' };
-const AUD_A = { tambah: 'Tambah', ubah: 'Ubah', hapus: 'Hapus', buat: 'Buat', 'impor-tambah': 'Impor (baru)', 'impor-ubah': 'Impor (ubah)', 'daftar-online': 'Daftar online', 'jadikan-siswa': 'Jadikan siswa', 'status-daftar': 'Ubah status daftar' };
-const AUD_C = { tambah: 's-diambil', buat: 's-diambil', 'impor-tambah': 's-diambil', 'daftar-online': 's-diambil', hapus: 's-duplikat', ubah: 's-tercetak', 'impor-ubah': 's-tercetak', 'jadikan-siswa': 's-lulus', 'status-daftar': 's-lulus' };
+const AUD_A = { tambah: 'Tambah', ubah: 'Ubah', hapus: 'Hapus', buat: 'Buat', 'impor-tambah': 'Impor (baru)', 'impor-ubah': 'Impor (ubah)', 'daftar-online': 'Daftar online', 'jadikan-siswa': 'Jadikan siswa', 'status-daftar': 'Ubah status daftar', 'kenaikan-kelas': 'Kenaikan kelas', 'batal-kenaikan': 'Batal kenaikan kelas', 'tahun-ajaran': 'Tandai tahun ajaran' };
+const AUD_C = { tambah: 's-diambil', buat: 's-diambil', 'impor-tambah': 's-diambil', 'daftar-online': 's-diambil', hapus: 's-duplikat', ubah: 's-tercetak', 'impor-ubah': 's-tercetak', 'jadikan-siswa': 's-lulus', 'status-daftar': 's-lulus', 'kenaikan-kelas': 's-lulus', 'batal-kenaikan': 's-duplikat', 'tahun-ajaran': 's-tercetak' };
 let AUD_TM;
 document.addEventListener('DOMContentLoaded', () => {
   $('#t10').innerHTML = `<div class="mc up srch"><div class="fr"><select id="au-t" onchange="audMuat()"><option value="">Semua data</option>${Object.entries(AUD_T).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select>

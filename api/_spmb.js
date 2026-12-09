@@ -190,9 +190,9 @@ module.exports = async (req, res) => {
           const kelas = p.kelas ? p.kelas.split(' ')[0] : null, ang = +String(p.tahun_ajaran).slice(0, 4) || new Date().getFullYear();
           await c.query('savepoint s');
           try {
-            const r = await c.query(`insert into siswa(nis,nisn,nik,nama,jk,tempat_lahir,tgl_lahir,ayah,ibu,alamat,hp,jenjang,kelas,angkatan,asal_sekolah,status,tgl_status,moda)
-              values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,'aktif',current_date,$16) returning id`,
-              [p.nis, p.nisn, p.nik, p.nama, p.jk, p.tempat_lahir, p.tgl_lahir, p.ayah, p.ibu, p.alamat, p.hp_siswa || p.hp_ortu, p.jenjang, kelas, ang, p.asal_sekolah, p.daring ? 'daring' : p.tatap_muka ? 'reguler' : null]);
+            const r = await c.query(`insert into siswa(nis,nisn,nik,nama,jk,tempat_lahir,tgl_lahir,ayah,ibu,alamat,hp,jenjang,kelas,angkatan,asal_sekolah,status,tgl_status,moda,tahun_ajaran)
+              values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,'aktif',current_date,$16,$17) returning id`,
+              [p.nis, p.nisn, p.nik, p.nama, p.jk, p.tempat_lahir, p.tgl_lahir, p.ayah, p.ibu, p.alamat, p.hp_siswa || p.hp_ortu, p.jenjang, kelas, ang, p.asal_sekolah, p.daring ? 'daring' : p.tatap_muka ? 'reguler' : null, /^\d{4}\/\d{4}$/.test(p.tahun_ajaran || '') ? p.tahun_ajaran : null]);
             await c.query("update spmb set siswa_id=$1, status_daftar='diterima', diubah=now() where id=$2", [r.rows[0].id, id]);
             jejak.push({ tabel: 'spmb', id, aksi: 'jadikan-siswa', nama: p.nama, detail: { siswa_id: r.rows[0].id }, oleh: u.oleh }, { tabel: 'siswa', id: r.rows[0].id, aksi: 'tambah', nama: p.nama, detail: { dari: 'SPMB ' + p.tahun_ajaran }, oleh: u.oleh });
             await c.query('release savepoint s'); dibuat.push(p.nama);

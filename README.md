@@ -120,3 +120,17 @@ Kode laporan baru ada di public/laporan-lain.js; menambah laporan cukup menambah
 - **Moda Pembelajaran** (Daring / Reguler (Tatap Muka)): kolom baru `siswa.moda`, kolom TERAKHIR pada template Excel/CSV, form siswa, ekspor, dan Laporan Siswa. Pendaftar SPMB yang dijadikan siswa otomatis membawa moda-nya.
 - **Wajib jalankan `migrasi-v13.sql`** di database sebelum memakai versi ini (sudah ikut di `schema.sql` untuk instalasi baru).
 - Kartu ringkasan siswa di beranda juga menampilkan tiga kotak **Paket A / Paket B / Paket C** (jumlah siswa aktif, persentase, L/P, Reguler, Daring).
+
+## Versi 5.9: kenaikan kelas dan kelulusan per tahun ajaran
+
+- **Wajib jalankan `migrasi-v14.sql`** di database sebelum memakai versi ini (aman diulang; sudah ikut di `schema.sql` untuk instalasi baru). Menambah kolom `siswa.tahun_ajaran` dan tabel `kenaikan_kelas` serta `kenaikan_kelas_item`. Tidak ada Environment Variable baru. Jumlah fungsi server tetap 7 (endpoint baru digabung ke `api/[f].js`).
+- **Hak akses baru `siswa.kenaikan`** (Pengguna & Peran). Administrator otomatis memilikinya; peran lain, termasuk Operator bawaan, tidak sampai dicentang.
+- **Menu baru Data Siswa > Kenaikan Kelas.** Aplikasi mendeteksi pergantian tahun ajaran (Juli sampai Juni, waktu WIB). Setelah 1 Juli muncul banner di Beranda, lalu admin membuka Pratinjau, menghilangkan centang siswa yang tidak ikut (misalnya tinggal kelas), dan menekan Proses. Tidak ada data yang berubah sebelum Proses ditekan.
+- **Aturan.** Paket A kelas I sampai VI, Paket B kelas VII sampai IX, Paket C kelas X sampai XII. Kelas selain yang terakhir naik satu tingkat; kelas terakhir menjadi status `lulus` (tanggal lulus bawaan 30 Juni, bisa diubah). Penulisan kelas dibaca fleksibel dan gayanya dipertahankan: `9`, `IX`, `Kelas 9`, `8 B`, `IX (Sembilan)`, `XI IPS` menjadi `10`, `X`, `Kelas 10`, `9 B`, `X (Sepuluh)`, `XII IPS`.
+- **Perlu dicek (tidak diproses otomatis):** kelas kosong atau tidak terbaca, kelas di luar rentang jenjangnya, jenjang kosong, atau tertinggal lebih dari satu tahun ajaran. Siswa berstatus pindah atau nonaktif tidak ikut.
+- **Langkah awal (sekali).** Siswa lama belum punya catatan tahun ajaran, jadi belum ikut diproses. Di halaman Kenaikan Kelas, pilih tahun ajaran yang kelasnya sekarang tercatat (biasanya tahun ajaran berjalan) lalu klik Tandai semua. Siswa yang ditambah sesudahnya (form, Upload Data Siswa, atau Jadikan siswa dari SPMB) otomatis tercatat.
+- **Pilihan saat proses:** salin yang lulus ke Data Lulusan (status `lulus`, ijazah belum dicetak, yang sudah ada dilewati), dan buat siswa baru di jenjang berikutnya (Paket A ke B, Paket B ke C, yang sudah ada dilewati).
+- **Batalkan proses terakhir.** Mengembalikan kelas dan status, menghapus siswa jenjang berikutnya yang dibuat, dan menghapus data lulusan yang dibuat. Data yang sudah diubah manual sesudah proses tidak ditimpa, dan lulusan yang sudah diproses lebih lanjut (misalnya sudah memakai blanko) tidak dihapus.
+- **Riwayat.** Setiap proses tercatat di Riwayat Perubahan (satu catatan ringkas) dan rinciannya per siswa bisa dibuka dari halaman Kenaikan Kelas. Penambahan data lulusan dan pembatalannya masuk riwayat lulusan.
+- **Otomatis penuh (opsional, tidak diaktifkan).** Penjadwalan Vercel Cron bisa ditambahkan, tetapi tidak disarankan karena siswa yang tinggal kelas ikut naik tanpa pemeriksaan.
+

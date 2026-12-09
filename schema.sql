@@ -148,3 +148,24 @@ exception when duplicate_object then null; end $$;
 -- siswa dari SPMB yang sudah terlanjur menjadi siswa: ikuti pilihan moda di formulir pendaftarannya
 update siswa s set moda = case when p.daring then 'daring' when p.tatap_muka then 'reguler' end
 from spmb p where p.siswa_id = s.id and s.moda is null and (p.daring or p.tatap_muka);
+
+
+-- v14: kenaikan kelas dan kelulusan per tahun ajaran
+alter table siswa add column if not exists tahun_ajaran text;
+do $$ begin
+  alter table siswa add constraint siswa_ta_chk check (tahun_ajaran is null or tahun_ajaran ~ '^\d{4}/\d{4}$');
+exception when duplicate_object then null; end $$;
+
+create table if not exists kenaikan_kelas(
+  id serial primary key, ta_dari text, ta_ke text not null, oleh text, waktu timestamptz not null default now(),
+  naik int not null default 0, lulus int not null default 0, lanjut int not null default 0, ke_lulusan int not null default 0,
+  dibatalkan timestamptz, dibatalkan_oleh text);
+create table if not exists kenaikan_kelas_item(
+  id serial primary key, kenaikan_id int not null references kenaikan_kelas(id) on delete cascade,
+  siswa_id int not null, aksi text not null check (aksi in ('naik','lulus')),
+  kelas_lama text, kelas_baru text, status_lama text, tgl_status_lama date, ta_lama text,
+  siswa_baru_id int, lulusan_id int);
+create index if not exists kenaikan_item_idx on kenaikan_kelas_item(kenaikan_id);
+-- Blokir akses lewat API publik Supabase (anon key). Aplikasi tetap bisa mengakses lewat koneksi database.
+alter table kenaikan_kelas enable row level security;
+alter table kenaikan_kelas_item enable row level security;

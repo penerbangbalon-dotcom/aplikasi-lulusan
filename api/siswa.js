@@ -3,6 +3,7 @@ const { tgl } = require('./_impor');
 const { bersih, KOLOM, STATUS } = require('./_siswa');
 const { audit } = require('./_audit');
 const { selisih } = require('./_log');
+const { taBerjalan } = require('./_ta');
 const SEL = 'id,' + KOLOM.join(',');
 const SELA = KOLOM.map(k => k == 'tgl_lahir' || k == 'tgl_status' ? `to_char(${k},'YYYY-MM-DD') ${k}` : k).join(','); // untuk riwayat: tanggal sebagai teks
 const uniq = e => e && e.code === '23505' ? err(409, 'NISN dengan jenjang yang sama sudah ada di Data Siswa') : e;
@@ -49,7 +50,7 @@ module.exports = async (req, res) => {
           for (const h of hasil) {
             if (h.hasil === 'baru') {
               const v = { ...h.v, status: h.v.status || 'aktif' };
-              const ins = await c.query(`insert into siswa(${KOLOM}) values(${KOLOM.map((_, i) => '$' + (i + 1))}) returning id`, KOLOM.map(k => v[k]));
+              const ins = await c.query(`insert into siswa(${KOLOM},tahun_ajaran) values(${KOLOM.map((_, i) => '$' + (i + 1))},$${KOLOM.length + 1}) returning id`, [...KOLOM.map(k => v[k]), taBerjalan()]);
               jejak.push({ tabel: 'siswa', id: ins.rows[0].id, aksi: 'impor-tambah', nama: v.nama, oleh: u.oleh });
             } else if (h.hasil === 'perbarui') { // hanya kolom yang terisi di berkas yang diganti
               const ks = KOLOM.filter(k => h.v[k] != null);
@@ -91,7 +92,7 @@ module.exports = async (req, res) => {
         if (s.length) await audit(null, [{ tabel: 'siswa', id, aksi: 'ubah', nama: v.nama, detail: { perubahan: s }, oleh: u.oleh }]);
         return res.json({ ok: 1, id });
       }
-      const r = await pool.query(`insert into siswa(${KOLOM}) values(${KOLOM.map((_, i) => '$' + (i + 1))}) returning id`, KOLOM.map(k => v[k]));
+      const r = await pool.query(`insert into siswa(${KOLOM},tahun_ajaran) values(${KOLOM.map((_, i) => '$' + (i + 1))},$${KOLOM.length + 1}) returning id`, [...KOLOM.map(k => v[k]), taBerjalan()]);
       await audit(null, [{ tabel: 'siswa', id: r.rows[0].id, aksi: 'tambah', nama: v.nama, oleh: u.oleh }]);
       return res.json({ ok: 1, id: r.rows[0].id });
     } catch (e) { throw uniq(e); }

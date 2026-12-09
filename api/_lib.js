@@ -17,6 +17,7 @@ const IZIN = [
   ['siswa.lihat', 'Melihat data siswa', 'Data siswa'],
   ['siswa.ubah', 'Menambah, mengubah, dan impor CSV data siswa', 'Data siswa'],
   ['siswa.hapus', 'Menghapus data siswa', 'Data siswa'],
+  ['siswa.kenaikan', 'Memproses kenaikan kelas dan kelulusan siswa per tahun ajaran', 'Data siswa'],
   ['surat.lihat', 'Melihat register surat', 'Surat'],
   ['surat.buat', 'Membuat dan mencetak surat (aktif, pindahan, mutasi, panggilan, pernyataan)', 'Surat'],
   ['surat.hapus', 'Menghapus surat dari register', 'Surat'],
